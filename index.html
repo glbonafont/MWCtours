@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="description" content="Recorrido que cambia de contenido según el punto donde estás, con ubicación de alta precisión.">
+<title>Recorrido MWC</title>
+<style>
+  :root{
+    --tone:#F4F1EA;
+    --ink:#16150F;
+    --muted:#5E5B50;
+    --line:rgba(22,21,15,.14);
+    --accent:#D9481F;
+    --ok:#2E7D4F;
+    --warn:#B7791F;
+    --bad:#B3261E;
+    --r:14px;
+    --bar:96px;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--tone);color:var(--ink);
+    font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    min-height:100dvh;transition:background-color .5s ease;
+    padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom));
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  .wrap{width:100%;max-width:560px;margin-inline:auto;padding-inline:20px}
+
+  /* top bar */
+  header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--tone) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .mark{font-weight:700;letter-spacing:-.02em}
+  .chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);
+    border-radius:99px;font-size:14px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.5)}
+  .chip i{width:9px;height:9px;border-radius:50%;background:var(--bad);transition:background-color .3s}
+  .chip[data-q=ok] i{background:var(--ok)}
+  .chip[data-q=weak] i{background:var(--warn)}
+  .chip[data-q=ok] i{animation:pulse 2s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,125,79,.5)}100%{box-shadow:0 0 0 9px rgba(46,125,79,0)}}
+
+  /* stage */
+  main{padding-block:32px 24px}
+  .view>*{animation:enter .55s cubic-bezier(.2,.7,.2,1) both}
+  .view>*:nth-child(2){animation-delay:.06s}
+  .view>*:nth-child(3){animation-delay:.12s}
+  .view>*:nth-child(4){animation-delay:.18s}
+  .view>*:nth-child(5){animation-delay:.24s}
+  @keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .step{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+  h1{font-size:clamp(40px,13vw,64px);line-height:1;letter-spacing:-.035em;margin:12px 0 20px;font-weight:700}
+  .lead{font-size:21px;line-height:1.35;letter-spacing:-.01em;margin-bottom:16px}
+  p{color:var(--muted)}
+  .lead{color:var(--ink)}
+
+  .route{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:36px}
+  .route li{border-top:3px solid var(--line);padding-top:10px;font-size:14px;color:var(--muted);transition:border-color .3s,color .3s}
+  .route li[aria-current=step]{border-color:var(--ink);color:var(--ink);font-weight:600}
+
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;padding:12px 14px;
+    border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.55);font-size:15px}
+  .banner button{min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+
+  .meter{margin:28px 0 8px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+  .meter b{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .5s ease}
+  .big{font-size:56px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:var(--r);
+    border:1px solid var(--ink);background:var(--ink);color:var(--tone);font-weight:600;
+    transition:transform .15s ease,background-color .2s,color .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:rgba(22,21,15,.06)}
+  .btn.full{width:100%}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  /* bottom bar */
+  .bar{position:fixed;inset:auto 0 0 0;z-index:5;background:color-mix(in srgb,var(--tone) 92%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+
+  /* sheet */
+  dialog{width:100%;max-width:560px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));
+    background:#FBFAF6;color:var(--ink)}
+  dialog::backdrop{background:rgba(22,21,15,.45)}
+  dialog[open]{animation:sheet .3s cubic-bezier(.2,.7,.2,1)}
+  @keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  dialog h2{font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
+  dialog .sub{font-size:15px;margin-bottom:16px}
+  .opts{display:grid;gap:8px;margin-bottom:12px}
+  .opt{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;text-align:left;
+    border:1px solid var(--line);border-radius:var(--r);background:#fff;transition:transform .15s,border-color .2s}
+  .opt:hover{transform:translateY(-2px);border-color:var(--ink)}
+  .opt:active{transform:scale(.99)}
+  .opt small{color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* qr scanner */
+  #scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+  #scan.on{display:flex}
+  #scan video{flex:1;width:100%;object-fit:cover}
+  #scan .btn{margin:16px 20px calc(16px + env(safe-area-inset-bottom))}
+
+  /* debug */
+  #dbg{font:12px/1.5 ui-monospace,Menlo,monospace;background:#16150F;color:#E7E4D8;padding:10px 12px;border-radius:12px;margin-bottom:20px;white-space:pre-wrap}
+  #dbg .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #dbg button{border:1px solid #555;background:transparent;color:#E7E4D8;border-radius:8px;padding:8px 10px;min-height:36px;font-size:12px}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="mark">Recorrido MWC</span>
+    <span class="chip" id="chip" data-q="off" role="status" aria-live="polite"><i></i><span id="chipText">GPS apagado</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="dbgSlot"></div>
+  <div id="stage"></div>
+</main>
+
+<div class="bar">
+  <div class="wrap">
+    <button class="btn full" id="hereBtn" type="button">Estoy aquí</button>
+  </div>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <h2 id="sheetTitle">¿Dónde estás?</h2>
+  <p class="sub">Elige tu punto y el contenido cambia al momento.</p>
+  <div class="opts" id="opts"></div>
+  <div class="opts" id="extra"></div>
+  <button class="btn ghost full" type="button" id="closeSheet">Cerrar</button>
+</dialog>
+
+<div id="scan" aria-label="Escáner de código QR">
+  <video id="scanVideo" playsinline muted></video>
+  <button class="btn ghost full" type="button" id="scanClose" style="background:#fff">Cancelar</button>
+</div>
+
+<script>
+/* ───────────────────────── Contenido ─────────────────────────
+   Sustituye los textos por el contenido real de cada punto.
+   Los puntos están a 11-12 m entre sí.                          */
+const POIS = [
+  { id:'entrada',     lat:41.40538138003932,  lon:2.1604617795283856, tone:'#F4F1EA', name:'Entrada',
+    lead:'Aquí empieza el recorrido.',
+    body:'Desde este punto el contenido cambia solo, a medida que te mueves por el espacio.' },
+  { id:'terraza',     lat:41.40537584723314,  lon:2.16059991329336,   tone:'#E4EBDD', name:'Terraza',
+    lead:'El espacio exterior del recorrido.',
+    body:'Contenido de la terraza: sustituye este texto por la información real de este punto.' },
+  { id:'sala-juegos', lat:41.405471910319854, lon:2.160526823545905,  tone:'#F2E1D5', name:'Sala juegos',
+    lead:'La sala de juegos.',
+    body:'Contenido de la sala de juegos: sustituye este texto por la información real de este punto.' }
+];
+
+/* ───────────────────────── Parámetros ─────────────────────────
+   Se pueden ajustar por URL: ?acc=8&enter=7&exit=12&debug        */
+const Q = new URLSearchParams(location.search);
+const CFG = {
+  accMax:  +Q.get('acc')   || 5,    // m: lecturas peores se descartan
+  enter:   +Q.get('enter') || 7,    // m: distancia máxima para "estar" en la ruta
+  exit:    +Q.get('exit')  || 12,   // m: histéresis, para salir hace falta pasar de aquí
+  margin:  2.5,                     // m: otro punto debe estar este margen más cerca para sustituir al actual
+  confirm: 3,                       // lecturas seguidas que confirman el cambio
+  windowMs: 5000,                   // ventana de suavizado (andando, ~7 m en 5 s)
+  weakAfterMs: 12000                // sin lectura buena en este tiempo = señal insuficiente
+};
+const DEBUG = Q.has('debug');
+
+/* ───────────────────────── Estado ───────────────────────── */
+const S = {
+  watching:false, error:null,
+  samples:[], lastFix:null, lastGoodAt:0, startedAt:0,
+  current:null, pending:null, manual:null,
+  smooth:null, dists:null
+};
+const $ = s => document.querySelector(s);
+const byId = id => POIS.find(p => p.id === id);
+const pad = n => String(n).padStart(2,'0');
+
+/* ───────────────────────── Geometría ───────────────────────── */
+function dist(a,b){
+  const r=Math.PI/180, R=6371000;
+  const x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)/2*r), y=(b.lat-a.lat)*r;
+  return Math.hypot(x,y)*R;
+}
+
+/* ───────────────────────── Pipeline de posición ─────────────────────────
+   1. filtra por accuracy  2. media ponderada 1/acc² de la ventana reciente
+   3. punto más cercano con histéresis y confirmación             */
+function feed(fix){
+  S.lastFix = fix;
+  if (fix.acc <= CFG.accMax){ S.samples.push(fix); S.lastGoodAt = fix.t; }
+  S.samples = S.samples.filter(s => fix.t - s.t <= CFG.windowMs);
+
+  if (S.samples.length){
+    let w=0, la=0, lo=0;
+    for (const s of S.samples){ const k=1/(s.acc*s.acc); w+=k; la+=s.lat*k; lo+=s.lon*k; }
+    S.smooth = {lat:la/w, lon:lo/w};
+    S.dists = POIS.map(p => ({id:p.id, d:dist(S.smooth,p)})).sort((a,b)=>a.d-b.d);
+    if (!S.manual) evaluate();
+  }
+  update();
+}
+
+function evaluate(){
+  const [near] = S.dists;
+  if (!S.current){
+    if (near.d <= CFG.enter) S.current = near.id;
+    return;
+  }
+  const dc = S.dists.find(x => x.id === S.current).d;
+  if (near.id !== S.current && near.d + CFG.margin < dc){
+    if (S.pending?.id === near.id) S.pending.n++; else S.pending = {id:near.id, n:1};
+    if (S.pending.n >= CFG.confirm){ S.current = near.id; S.pending = null; buzz(); }
+  } else {
+    S.pending = null;
+    if (dc > CFG.exit && near.d > CFG.enter) S.current = null;
+  }
+}
+
+function weak(){
+  const now = Date.now();
+  return !S.samples.length || now - S.lastGoodAt > CFG.weakAfterMs;
+}
+
+/* ───────────────────────── Geolocalización ───────────────────────── */
+let watchId = null, wake = null;
+function start(){
+  if (!navigator.geolocation){ S.error = 'unsupported'; render(true); return; }
+  S.watching = true; S.error = null; S.startedAt = Date.now(); render(true);
+  watchId = navigator.geolocation.watchPosition(
+    p => feed({lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now()}),
+    e => { S.error = e.code === 1 ? 'denied' : (e.code === 2 ? 'unavailable' : 'timeout'); render(true); },
+    { enableHighAccuracy:true, maximumAge:0, timeout:15000 }
+  );
+  navigator.wakeLock?.request('screen').then(l => wake = l).catch(()=>{});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.watching && (!wake || wake.released))
+    navigator.wakeLock?.request('screen').then(l => wake = l).catch(()=>{});
+});
+function buzz(){ try{ navigator.vibrate?.(40); }catch(e){} }
+
+/* ───────────────────────── Vistas ───────────────────────── */
+let lastKey = '';
+function viewKey(){
+  if (S.manual) return 'poi:' + S.manual + ':m';
+  if (S.error === 'unsupported') return 'unsupported';
+  if (!S.watching) return S.error ? 'gate:' + S.error : 'gate';
+  if (S.current && !S.error) return 'poi:' + S.current;
+  if (S.error) return 'err:' + S.error;
+  if (weak()) return 'seek';
+  return 'outside';
+}
+
+function poiView(id, manual){
+  const p = byId(id), i = POIS.indexOf(p);
+  const order = ['entrada','terraza','sala-juegos'].map(byId);
+  return `
+    <div class="view">
+      ${manual ? `<div class="banner"><span>Punto elegido a mano</span>
+        <button type="button" data-act="auto">${S.watching ? 'Volver a automático' : 'Activar ubicación'}</button></div>` : '<span></span>'}
+      <p class="step">${pad(order.indexOf(p)+1)} / ${pad(order.length)}</p>
+      <h1>${p.name}</h1>
+      <p class="lead">${p.lead}</p>
+      <p>${p.body}</p>
+      <ol class="route" aria-label="Recorrido">
+        ${order.map(o => `<li ${o===p?'aria-current="step"':''}>${o.name}</li>`).join('')}
+      </ol>
+    </div>`;
+}
+
+function render(force){
+  const key = viewKey();
+  if (!force && key === lastKey) return;
+  lastKey = key;
+  const st = $('#stage');
+  let html = '';
+  if (key.startsWith('poi:')){
+    const id = S.manual || S.current;
+    html = poiView(id, !!S.manual);
+    setTone(byId(id).tone);
+  } else {
+    setTone('#F4F1EA');
+    if (key === 'unsupported'){
+      html = `<div class="view"><p class="step">Sin GPS</p><h1>Ubicación no disponible</h1>
+        <p class="lead">Este navegador no ofrece geolocalización.</p><p>Usa «Estoy aquí» para elegir tu punto.</p></div>`;
+    } else if (key.startsWith('gate')){
+      const denied = S.error === 'denied';
+      html = `<div class="view"><p class="step">Tres puntos · un recorrido</p>
+        <h1>${denied ? 'Ubicación bloqueada' : 'El contenido sigue tus pasos'}</h1>
+        <p class="lead">${denied ? 'El navegador no deja usar la ubicación.' : 'Activa la ubicación precisa y la página cambia según el punto donde estés.'}</p>
+        <p>${denied ? 'Permítela en los ajustes del sitio, o elige tu punto con «Estoy aquí».' : 'Funciona mejor al aire libre. Dentro de edificios, elige tu punto a mano.'}</p>
+        <p style="margin-top:28px"><button class="btn" type="button" data-act="start">${denied ? 'Reintentar' : 'Activar ubicación'}</button></p></div>`;
+    } else if (key.startsWith('err:')){
+      html = `<div class="view"><p class="step">Sin señal</p><h1>No se obtiene posición</h1>
+        <p class="lead">${S.error === 'denied' ? 'Permiso de ubicación denegado.' : 'El GPS no responde.'}</p>
+        <p>Elige tu punto con «Estoy aquí».</p>
+        <p style="margin-top:28px"><button class="btn" type="button" data-act="start">Reintentar</button></p></div>`;
+    } else if (key === 'seek'){
+      html = `<div class="view"><p class="step">Buscando señal</p>
+        <p class="big" id="seekAcc">—</p>
+        <div class="meter" aria-hidden="true"><b id="seekBar"></b></div>
+        <h1 style="font-size:32px;margin:20px 0 12px">Afinando la posición</h1>
+        <p class="lead">Se necesita ±${CFG.accMax} m para fijar tu punto.</p>
+        <p>Sal a cielo abierto y espera unos segundos. Si no mejora, usa «Estoy aquí».</p></div>`;
+    } else {
+      const n = S.dists?.[0];
+      html = `<div class="view"><p class="step">Fuera de recorrido</p><h1>Estás lejos de los puntos</h1>
+        <p class="lead">El más cercano es ${byId(n.id).name}, a ${Math.round(n.d)} m.</p>
+        <p>El contenido aparece al acercarte a menos de ${CFG.enter} m.</p></div>`;
+    }
+  }
+  st.innerHTML = html;
+  update();
+}
+
+function setTone(c){
+  document.documentElement.style.setProperty('--tone', c);
+  document.querySelector('meta[name=theme-color]').content = c;
+}
+
+/* chip, medidor y panel debug: se actualizan sin repintar la vista */
+function update(){
+  const chip = $('#chip'), txt = $('#chipText');
+  if (!S.watching && !S.lastFix){ chip.dataset.q = 'off'; txt.textContent = S.error === 'denied' ? 'Bloqueado' : 'GPS apagado'; }
+  else if (S.error && !S.lastFix){ chip.dataset.q = 'off'; txt.textContent = 'Sin señal'; }
+  else if (S.lastFix){
+    const a = S.lastFix.acc;
+    chip.dataset.q = a <= CFG.accMax ? 'ok' : 'weak';
+    txt.textContent = '±' + (a < 10 ? a.toFixed(1) : Math.round(a)) + ' m';
+  } else { chip.dataset.q = 'weak'; txt.textContent = 'Buscando…'; }
+
+  const sa = $('#seekAcc');
+  if (sa){
+    const a = S.lastFix?.acc;
+    sa.textContent = a ? '±' + (a < 10 ? a.toFixed(1) : Math.round(a)) + ' m' : '—';
+    $('#seekBar').style.width = a ? Math.max(6, Math.min(100, (CFG.accMax / a) * 100)) + '%' : '0';
+  }
+  if (DEBUG) renderDebug();
+  render(false);
+}
+
+/* ───────────────────────── Estoy aquí / QR ───────────────────────── */
+const sheet = $('#sheet');
+function openSheet(){
+  $('#opts').innerHTML = ['entrada','terraza','sala-juegos'].map(byId).map(p => {
+    const d = S.dists?.find(x => x.id === p.id)?.d;
+    return `<button class="opt" type="button" data-pick="${p.id}"><span>${p.name}</span>${d!=null?`<small>${Math.round(d)} m</small>`:''}</button>`;
+  }).join('');
+  $('#extra').innerHTML = ('BarcodeDetector' in window && navigator.mediaDevices)
+    ? `<button class="opt" type="button" data-act="scan"><span>Escanear código QR</span></button>`
+    : `<p class="sub" style="margin:0">También puedes escanear el QR del punto con la cámara del móvil.</p>`;
+  sheet.showModal();
+}
+function pick(id){
+  S.manual = id; buzz();
+  sheet.close(); render(true);
+}
+function auto(){
+  S.manual = null;
+  if (!S.watching) start(); else render(true);
+}
+
+let stream = null, scanning = false;
+async function scan(){
+  sheet.close();
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  }catch(e){ return; }
+  const v = $('#scanVideo'); v.srcObject = stream; await v.play();
+  $('#scan').classList.add('on'); scanning = true;
+  const det = new BarcodeDetector({formats:['qr_code']});
+  while (scanning){
+    try{
+      const codes = await det.detect(v);
+      const id = codes.length && idFromText(codes[0].rawValue);
+      if (id){ stopScan(); pick(id); return; }
+    }catch(e){}
+    await new Promise(r => setTimeout(r, 250));
+  }
+}
+function stopScan(){
+  scanning = false;
+  stream?.getTracks().forEach(t => t.stop());
+  $('#scan').classList.remove('on');
+}
+/* Un QR puede contener la URL con #entrada, ?p=entrada, o solo el id. */
+function idFromText(t){
+  try{
+    const u = new URL(t, location.href);
+    return [u.searchParams.get('p'), u.hash.slice(1)].find(x => byId(x)) || null;
+  }catch(e){ return byId(t) ? t : null; }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-pick]'); if (!t) return;
+  if (t.dataset.pick) pick(t.dataset.pick);
+  else if (t.dataset.act === 'start') start();
+  else if (t.dataset.act === 'auto') auto();
+  else if (t.dataset.act === 'scan') scan();
+});
+$('#hereBtn').addEventListener('click', openSheet);
+$('#closeSheet').addEventListener('click', () => sheet.close());
+$('#scanClose').addEventListener('click', stopScan);
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+
+/* Llegada desde un QR: index.html#entrada  o  index.html?p=entrada */
+function fromUrl(){
+  const id = [Q.get('p'), location.hash.slice(1)].find(x => byId(x));
+  if (id){ S.manual = id; render(true); }
+}
+addEventListener('hashchange', fromUrl);
+
+/* ───────────────────────── Panel de pruebas (?debug) ───────────────────────── */
+function renderDebug(){
+  const el = $('#dbg'); if (!el) return;
+  const f = S.lastFix;
+  $('#dbgText').textContent =
+    `fix: ${f ? f.lat.toFixed(6)+', '+f.lon.toFixed(6) : '—'}  ±${f ? f.acc.toFixed(1) : '—'} m\n` +
+    `buenas en ventana: ${S.samples.length}  (límite ±${CFG.accMax} m)\n` +
+    `actual: ${S.current || '—'}${S.pending ? '  → '+S.pending.id+' '+S.pending.n+'/'+CFG.confirm : ''}\n` +
+    (S.dists ? S.dists.map(x => `${x.id}: ${x.d.toFixed(1)} m`).join('\n') : 'sin distancias');
+}
+if (DEBUG){
+  $('#dbgSlot').innerHTML = `<div id="dbg"><span id="dbgText"></span><div class="row" id="dbgBtns"></div></div>`;
+  const sim = (label, lat, lon, acc) => {
+    const b = document.createElement('button'); b.textContent = label;
+    b.onclick = () => { if (!S.watching){ S.watching = true; S.startedAt = Date.now(); }
+      S.manual = null; feed({lat, lon, acc, t:Date.now()}); };
+    $('#dbgBtns').append(b);
+  };
+  const [E,T,J] = ['entrada','terraza','sala-juegos'].map(byId);
+  const mid = (a,b,k) => [a.lat+(b.lat-a.lat)*k, a.lon+(b.lon-a.lon)*k];
+  sim('Entrada ±3', E.lat, E.lon, 3);
+  sim('Terraza ±3', T.lat, T.lon, 3);
+  sim('Sala ±3',    J.lat, J.lon, 3);
+  sim('E→T 40% ±3', ...mid(E,T,.4), 3);
+  sim('E→T 60% ±3', ...mid(E,T,.6), 3);
+  sim('Terraza ±15', T.lat, T.lon, 15);
+  sim('Lejos ±3', E.lat + 0.0005, E.lon, 3);
+  setInterval(update, 1000);
+}
+
+fromUrl();
+render(true);
+</script>
+</body>
+</html>
