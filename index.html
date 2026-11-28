@@ -59,8 +59,8 @@
   p{color:var(--muted)}
   .lead{color:var(--ink)}
 
-  .route{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:36px}
-  .route li{border-top:3px solid var(--line);padding-top:10px;font-size:14px;color:var(--muted);transition:border-color .3s,color .3s}
+  .route{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:36px}
+  .route li{border-top:3px solid var(--line);padding-top:10px;font-size:13px;line-height:1.3;color:var(--muted);transition:border-color .3s,color .3s}
   .route li[aria-current=step]{border-color:var(--ink);color:var(--ink);font-weight:600}
 
   .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;padding:12px 14px;
@@ -154,7 +154,7 @@
 <script>
 /* ───────────────────────── Contenido ─────────────────────────
    Sustituye los textos por el contenido real de cada punto.
-   Los puntos están a 11-12 m entre sí.                          */
+   Entrada, Terraza y Sala juegos están a 11-12 m entre sí; Carrer, a 40-50 m.                        */
 const POIS = [
   { id:'entrada',     lat:41.40538138003932,  lon:2.1604617795283856, tone:'#F4F1EA', name:'Entrada',
     lead:'Aquí empieza el recorrido.',
@@ -164,19 +164,22 @@ const POIS = [
     body:'Contenido de la terraza: sustituye este texto por la información real de este punto.' },
   { id:'sala-juegos', lat:41.405471910319854, lon:2.160526823545905,  tone:'#F2E1D5', name:'Sala juegos',
     lead:'La sala de juegos.',
-    body:'Contenido de la sala de juegos: sustituye este texto por la información real de este punto.' }
+    body:'Contenido de la sala de juegos: sustituye este texto por la información real de este punto.' },
+  { id:'carrer',      lat:41.40589170067902,  lon:2.1608779680131174, tone:'#E2E6EE', name:'Carrer',
+    lead:'La calle, fuera del edificio.',
+    body:'Contenido de Carrer: sustituye este texto por la información real de este punto.' }
 ];
 
 /* ───────────────────────── Parámetros ─────────────────────────
    Se pueden ajustar por URL: ?acc=8&enter=7&exit=12&debug        */
 const Q = new URLSearchParams(location.search);
 const CFG = {
-  accMax:  +Q.get('acc')   || 5,    // m: lecturas peores se descartan
-  enter:   +Q.get('enter') || 7,    // m: distancia máxima para "estar" en la ruta
-  exit:    +Q.get('exit')  || 12,   // m: histéresis, para salir hace falta pasar de aquí
-  margin:  2.5,                     // m: otro punto debe estar este margen más cerca para sustituir al actual
-  confirm: 3,                       // lecturas seguidas que confirman el cambio
-  windowMs: 5000,                   // ventana de suavizado (andando, ~7 m en 5 s)
+  accMax:  +Q.get('acc')   || 15,   // m: lecturas peores se descartan
+  enter:   +Q.get('enter') || 15,   // m: distancia máxima para "estar" en la ruta
+  exit:    +Q.get('exit')  || 25,   // m: histéresis, para salir hace falta pasar de aquí
+  margin:  1,                       // m: otro punto debe estar este margen más cerca para sustituir al actual
+  confirm: 1,                       // lecturas que confirman el cambio (1 = inmediato)
+  windowMs: 3000,                   // ventana de suavizado, corta para reaccionar rápido
   weakAfterMs: 12000                // sin lectura buena en este tiempo = señal insuficiente
 };
 const DEBUG = Q.has('debug');
@@ -209,7 +212,8 @@ function feed(fix){
 
   if (S.samples.length){
     let w=0, la=0, lo=0;
-    for (const s of S.samples){ const k=1/(s.acc*s.acc); w+=k; la+=s.lat*k; lo+=s.lon*k; }
+    /* peso = 1/acc² × recencia (la mitad cada segundo): reacciona rápido al andar */
+    for (const s of S.samples){ const k=Math.pow(.5,(fix.t-s.t)/1000)/(s.acc*s.acc); w+=k; la+=s.lat*k; lo+=s.lon*k; }
     S.smooth = {lat:la/w, lon:lo/w};
     S.dists = POIS.map(p => ({id:p.id, d:dist(S.smooth,p)})).sort((a,b)=>a.d-b.d);
     if (!S.manual) evaluate();
@@ -270,7 +274,7 @@ function viewKey(){
 
 function poiView(id, manual){
   const p = byId(id), i = POIS.indexOf(p);
-  const order = ['entrada','terraza','sala-juegos'].map(byId);
+  const order = POIS;
   return `
     <div class="view">
       ${manual ? `<div class="banner"><span>Punto elegido a mano</span>
@@ -302,7 +306,7 @@ function render(force){
         <p class="lead">Este navegador no ofrece geolocalización.</p><p>Usa «Estoy aquí» para elegir tu punto.</p></div>`;
     } else if (key.startsWith('gate')){
       const denied = S.error === 'denied';
-      html = `<div class="view"><p class="step">Tres puntos · un recorrido</p>
+      html = `<div class="view"><p class="step">Cuatro puntos · un recorrido</p>
         <h1>${denied ? 'Ubicación bloqueada' : 'El contenido sigue tus pasos'}</h1>
         <p class="lead">${denied ? 'El navegador no deja usar la ubicación.' : 'Activa la ubicación precisa y la página cambia según el punto donde estés.'}</p>
         <p>${denied ? 'Permítela en los ajustes del sitio, o elige tu punto con «Estoy aquí».' : 'Funciona mejor al aire libre. Dentro de edificios, elige tu punto a mano.'}</p>
@@ -359,7 +363,7 @@ function update(){
 /* ───────────────────────── Estoy aquí / QR ───────────────────────── */
 const sheet = $('#sheet');
 function openSheet(){
-  $('#opts').innerHTML = ['entrada','terraza','sala-juegos'].map(byId).map(p => {
+  $('#opts').innerHTML = POIS.map(p => {
     const d = S.dists?.find(x => x.id === p.id)?.d;
     return `<button class="opt" type="button" data-pick="${p.id}"><span>${p.name}</span>${d!=null?`<small>${Math.round(d)} m</small>`:''}</button>`;
   }).join('');
@@ -445,15 +449,17 @@ if (DEBUG){
       S.manual = null; feed({lat, lon, acc, t:Date.now()}); };
     $('#dbgBtns').append(b);
   };
-  const [E,T,J] = ['entrada','terraza','sala-juegos'].map(byId);
+  const [E,T,J,C] = POIS;
   const mid = (a,b,k) => [a.lat+(b.lat-a.lat)*k, a.lon+(b.lon-a.lon)*k];
   sim('Entrada ±3', E.lat, E.lon, 3);
   sim('Terraza ±3', T.lat, T.lon, 3);
   sim('Sala ±3',    J.lat, J.lon, 3);
   sim('E→T 40% ±3', ...mid(E,T,.4), 3);
   sim('E→T 60% ±3', ...mid(E,T,.6), 3);
+  sim('Carrer ±3',  C.lat, C.lon, 3);
   sim('Terraza ±15', T.lat, T.lon, 15);
-  sim('Lejos ±3', E.lat + 0.0005, E.lon, 3);
+  sim('Terraza ±20', T.lat, T.lon, 20);
+  sim('Lejos ±3', E.lat - 0.0005, E.lon, 3);
   setInterval(update, 1000);
 }
 
