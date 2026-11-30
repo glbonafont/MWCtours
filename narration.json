@@ -1,0 +1,61 @@
+{
+  "_nota": "Guiones de la voz en off. La web los usa como subtítulos y, si falta el MP3 de un clip, los lee con la voz del navegador. tools/gen-audio.mjs genera audio/<idioma>/<id>.mp3 con ElevenLabs. Para las tarjetas del carrusel añade clips con id card-<punto>-<n> (p. ej. card-honor-1); si existe el clip, la voz lo lee al llegar y desliza el carrusel hasta esa tarjeta.",
+  "voice": { "id": "JBFqnCBsd6RMkjVDRZzb", "model": "eleven_v4" },
+  "clips": {
+    "welcome": {
+      "es": "Te damos la bienvenida a los MWC Tours de Accenture. Soy Claude, tu guía de voz en este recorrido. Durante la próxima hora descubriremos las novedades de este año bajo la perspectiva del negocio digital y su impacto en las diferentes industrias. Sigue la flecha y yo te iré contando todo lo que veas.",
+      "ca": "Et donem la benvinguda als MWC Tours d'Accenture. Soc Claude, la teva guia de veu en aquest recorregut. Durant la propera hora descobrirem les novetats d'aquest any des de la perspectiva del negoci digital i el seu impacte en les diferents indústries. Segueix la fletxa i jo t'aniré explicant tot el que vegis.",
+      "en": "Welcome to Accenture's MWC Tours. I'm Claude, your voice guide on this tour. Over the next hour we'll discover this year's highlights through the lens of digital business and its impact across industries. Follow the arrow and I'll walk you through everything you see."
+    },
+    "arrive-terraza": {
+      "es": "Estás en la terraza, fuera del recinto de la feria. Aprovecha para situarte antes de entrar.",
+      "ca": "Ets a la terrassa, fora del recinte de la fira. Aprofita per situar-te abans d'entrar.",
+      "en": "You're on the terrace, outside the fairgrounds. Take a moment to get your bearings before heading in."
+    },
+    "arrive-carrer": {
+      "es": "Has llegado al Hall 0, en la zona de Carrer.",
+      "ca": "Has arribat al Hall 0, a la zona de Carrer.",
+      "en": "You've arrived at Hall 0, in the Carrer area."
+    },
+    "arrive-huawei": {
+      "es": "Has llegado al Hall 1. Aquí encontrarás Huawei.",
+      "ca": "Has arribat al Hall 1. Aquí trobaràs Huawei.",
+      "en": "You've arrived at Hall 1. Here you'll find Huawei."
+    },
+    "arrive-honor": {
+      "es": "Has llegado al Hall 3. Aquí encontrarás Honor.",
+      "ca": "Has arribat al Hall 3. Aquí trobaràs Honor.",
+      "en": "You've arrived at Hall 3. Here you'll find Honor."
+    },
+    "arrive-accenture": {
+      "es": "Has llegado al Hall 4. Aquí encontrarás Accenture.",
+      "ca": "Has arribat al Hall 4. Aquí trobaràs Accenture.",
+      "en": "You've arrived at Hall 4. Here you'll find Accenture."
+    },
+    "arrive-mobile-world-capital": {
+      "es": "Has llegado al Hall 6. Aquí encontrarás Mobile World Capital.",
+      "ca": "Has arribat al Hall 6. Aquí trobaràs Mobile World Capital.",
+      "en": "You've arrived at Hall 6. Here you'll find Mobile World Capital."
+    },
+    "ctx-1": {
+      "es": "Una curiosidad sobre el congreso: el Mobile World Congress, o MWC, lo organiza la GSMA, la asociación que reúne a los operadores móviles de todo el mundo, y es uno de los mayores encuentros anuales de tecnología móvil y conectividad.",
+      "ca": "Una curiositat sobre el congrés: el Mobile World Congress, o MWC, l'organitza la GSMA, l'associació que reuneix els operadors mòbils de tot el món, i és una de les trobades anuals més grans de tecnologia mòbil i connectivitat.",
+      "en": "A bit of background: the Mobile World Congress, or MWC, is organised by the GSMA, the association that brings together mobile operators from around the world, and it is one of the largest annual gatherings for mobile technology and connectivity."
+    },
+    "ctx-2": {
+      "es": "Barcelona acoge el MWC desde 2006. Desde 2013 se celebra en Fira Gran Via, en L'Hospitalet de Llobregat.",
+      "ca": "Barcelona acull el MWC des del 2006. Des del 2013 se celebra a Fira Gran Via, a L'Hospitalet de Llobregat.",
+      "en": "Barcelona has hosted the MWC since 2006. Since 2013 it has taken place at Fira Gran Via, in L'Hospitalet de Llobregat."
+    },
+    "ctx-3": {
+      "es": "Cada año el congreso reúne a operadores, fabricantes de dispositivos, proveedores de redes, empresas de software y compañías de todas las industrias que usan la conectividad para transformar su negocio.",
+      "ca": "Cada any el congrés reuneix operadors, fabricants de dispositius, proveïdors de xarxes, empreses de programari i companyies de totes les indústries que fan servir la connectivitat per transformar el seu negoci.",
+      "en": "Every year the congress brings together operators, device makers, network providers, software companies and businesses from every industry that use connectivity to transform how they work."
+    },
+    "ctx-4": {
+      "es": "La ciudad también forma parte de la historia: Mobile World Capital Barcelona es una fundación que impulsa la transformación digital y mantiene viva la huella del congreso durante todo el año.",
+      "ca": "La ciutat també forma part de la història: Mobile World Capital Barcelona és una fundació que impulsa la transformació digital i manté viva l'empremta del congrés durant tot l'any.",
+      "en": "The city is part of the story too: Mobile World Capital Barcelona is a foundation that drives digital transformation and keeps the legacy of the congress alive all year round."
+    }
+  }
+}
