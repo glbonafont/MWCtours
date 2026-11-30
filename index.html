@@ -3,64 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F1EA">
-<meta name="description" content="Recorrido que cambia de contenido según el punto donde estás, con ubicación de alta precisión.">
-<title>Recorrido MWC</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090B10">
+<meta name="description" content="MWC Tours de Accenture: una experiencia de 1 hora para descubrir las novedades del año desde la perspectiva del negocio digital.">
+<title>MWC Tours · Accenture</title>
 <style>
+  @property --glow{syntax:'<color>';inherits:true;initial-value:#38BDF8}
+  @property --glow2{syntax:'<color>';inherits:true;initial-value:#34D399}
   :root{
-    --tone:#F4F1EA;
-    --ink:#16150F;
-    --muted:#5E5B50;
-    --line:rgba(22,21,15,.14);
-    --accent:#D9481F;
-    --ok:#2E7D4F;
-    --warn:#B7791F;
-    --bad:#B3261E;
-    --r:14px;
+    --bg:#090B10;
+    --ink:#F3F5F9;
+    --muted:#A4ABBA;
+    --line:rgba(255,255,255,.12);
+    --glass:rgba(255,255,255,.07);
+    --accent:#F3F5F9;
+    --ok:#34D399;
+    --warn:#FBBF24;
+    --bad:#F87171;
+    --r:16px;
     --bar:96px;
+    color-scheme:dark;
+    transition:--glow .9s ease,--glow2 .9s ease;
   }
   *{box-sizing:border-box;margin:0}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;overflow-x:clip}
   body{
-    background:var(--tone);color:var(--ink);
+    background:var(--bg);color:var(--ink);
     font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    min-height:100dvh;transition:background-color .5s ease;
+    min-height:100dvh;
     padding-bottom:calc(var(--bar) + env(safe-area-inset-bottom));
   }
+  /* fondo: dos resplandores del color del punto, que se desplazan despacio */
+  body::before{
+    content:'';position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(38% 32% at 22% 14%,color-mix(in srgb,var(--glow) 50%,transparent),transparent 70%),
+      radial-gradient(34% 30% at 88% 62%,color-mix(in srgb,var(--glow2) 34%,transparent),transparent 70%);
+    animation:drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift{to{transform:translate3d(4%,6%,0) scale(1.08)}}
   button{font:inherit;color:inherit;cursor:pointer}
   .wrap{width:100%;max-width:560px;margin-inline:auto;padding-inline:20px}
 
-  /* top bar */
-  header{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--tone) 88%,transparent);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  /* cristal */
+  .glass{
+    background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.25);
+    backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+  }
+
+  /* cabecera */
+  header{position:sticky;top:0;z-index:6;background:rgba(9,11,16,.55);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
     padding-top:env(safe-area-inset-top)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px}
-  .mark{font-weight:700;letter-spacing:-.02em;margin-right:auto}
-  .chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid var(--line);
-    border-radius:99px;font-size:14px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.5)}
+  header .wrap{display:flex;align-items:center;gap:10px;height:60px}
+  .avatar{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:block;transition:transform .15s ease}
+  .avatar:hover{transform:translateY(-2px)}
+  .avatar:active{transform:scale(.95)}
+  .avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 30%;border:1.5px solid rgba(255,255,255,.38)}
+  .avatar .wa{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:#25D366;border:2px solid var(--bg);display:grid;place-items:center}
+  .avatar .wa svg{width:9px;height:9px;fill:#fff}
+  .brand{margin-right:auto;min-height:44px;padding:0;border:0;background:none;font-weight:700;font-size:17px;letter-spacing:-.02em}
+  .lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.06)}
+  .lang button{min-width:40px;min-height:36px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:600;letter-spacing:.04em;
+    color:var(--muted);transition:background-color .2s,color .2s}
+  .lang button[aria-pressed=true]{background:rgba(255,255,255,.18);color:var(--ink)}
+
+  /* estado GPS y sonido */
+  .status{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .chip{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:99px;font-size:14px;font-variant-numeric:tabular-nums}
   .chip i{width:9px;height:9px;border-radius:50%;background:var(--bad);transition:background-color .3s}
   .chip[data-q=ok] i{background:var(--ok);animation:pulse 2s ease-out infinite}
   .chip[data-q=weak] i{background:var(--warn)}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,125,79,.5)}100%{box-shadow:0 0 0 9px rgba(46,125,79,0)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 9px rgba(52,211,153,0)}}
   .icon{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:50%;transition:background-color .2s,transform .15s}
-  .icon:hover{background:rgba(22,21,15,.07)}
+  .icon:hover{background:rgba(255,255,255,.09)}
   .icon:active{transform:scale(.94)}
   .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .icon .off{display:none}
   .icon[aria-pressed=true] .on{display:none}
   .icon[aria-pressed=true] .off{display:inline}
 
-  /* stage */
-  main{padding-block:32px 24px}
-  .view>*{animation:enter .55s cubic-bezier(.2,.7,.2,1) both}
+  main{padding-block:20px 24px}
+  .view>*{animation:enter .6s cubic-bezier(.2,.7,.2,1) both}
   .view>*:nth-child(2){animation-delay:.06s}
   .view>*:nth-child(3){animation-delay:.12s}
   .view>*:nth-child(4){animation-delay:.18s}
   .view>*:nth-child(5){animation-delay:.24s}
   .view>*:nth-child(6){animation-delay:.3s}
-  @keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .view>*:nth-child(7){animation-delay:.36s}
+  .view>*:nth-child(8){animation-delay:.42s}
+  @keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-  /* transición entre puntos: círculo del color del nuevo punto que crece desde abajo */
+  /* transición entre puntos */
   #wipe{position:fixed;inset:0;z-index:4;pointer-events:none;visibility:hidden;clip-path:circle(0 at 50% 90%)}
   #wipe.go{visibility:visible;animation:wipe .75s cubic-bezier(.65,0,.35,1) both}
   @keyframes wipe{
@@ -69,77 +105,157 @@
     100%{clip-path:circle(150% at 50% 90%);opacity:0}
   }
 
-  .step{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
-  h1{font-size:clamp(38px,12vw,64px);line-height:1;letter-spacing:-.035em;margin:12px 0 20px;font-weight:700;overflow-wrap:anywhere}
-  .lead{font-size:21px;line-height:1.35;letter-spacing:-.01em;margin-bottom:16px;color:var(--ink)}
+  .step,.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+  h1{font-size:clamp(36px,11vw,60px);line-height:1.02;letter-spacing:-.04em;margin:12px 0 20px;font-weight:700;overflow-wrap:anywhere;
+    background:linear-gradient(180deg,#fff,#C9CFDB);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:20px;line-height:1.4;letter-spacing:-.01em;margin-bottom:14px;color:var(--ink)}
   p{color:var(--muted)}
 
+  /* home */
+  .facts{list-style:none;padding:0;margin:28px 0;display:grid;grid-template-columns:repeat(3,1fr);border-radius:22px;overflow:hidden}
+  .facts li{padding:16px 10px;text-align:center}
+  .facts li+li{border-left:1px solid var(--line)}
+  .facts b{display:block;font-size:22px;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .facts span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .hint{font-size:15px;margin-top:18px}
+  .link{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+
+  /* carrusel */
+  .carwrap{position:relative;margin:30px -20px 0;overflow-x:clip;overflow-y:visible}
+  .sect{font-size:22px;letter-spacing:-.02em;margin:0 20px 14px;font-weight:700}
+  .orbs i{position:absolute;z-index:0;border-radius:50%;filter:blur(38px);pointer-events:none;animation:float 9s ease-in-out infinite alternate}
+  .orbs i:nth-child(1){width:190px;height:190px;left:6%;top:18%;background:var(--glow);opacity:.6}
+  .orbs i:nth-child(2){width:170px;height:170px;right:2%;bottom:6%;background:var(--glow2);opacity:.5;animation-delay:-4s}
+  @keyframes float{to{transform:translate3d(30px,-26px,0)}}
+  .car{position:relative;z-index:1;display:flex;gap:14px;overflow-x:auto;padding:6px 20px 20px;scroll-snap-type:x mandatory;
+    scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .car::-webkit-scrollbar{display:none}
+  .card{
+    position:relative;flex:none;scroll-snap-align:center;width:min(80vw,340px);min-height:410px;padding:24px;border-radius:34px;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:var(--ink);text-decoration:none;
+    background:
+      radial-gradient(120% 80% at 0% 0%,color-mix(in srgb,var(--c) 42%,transparent),transparent 62%),
+      linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.26);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 40px rgba(255,255,255,.05),0 24px 50px rgba(0,0,0,.4);
+    backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%);
+    transition:transform .25s ease,box-shadow .25s ease;
+  }
+  .card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 30%)}
+  .card[data-img]{background-size:cover;background-position:center}
+  .card:hover{transform:translateY(-3px)}
+  .card .num{position:absolute;top:6px;right:18px;font-size:124px;font-weight:800;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+  .card .tag{align-self:flex-start;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+  .card h3{font-size:27px;line-height:1.1;letter-spacing:-.03em}
+  .card p{font-size:15px;color:rgba(243,245,249,.78)}
+  .card .more{margin-top:6px;font-weight:600;font-size:15px}
+  .dots{display:flex;justify-content:center;gap:7px;margin-top:-4px}
+  .dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);transition:width .25s,background-color .25s}
+  .dots i.on{width:22px;background:var(--ink)}
+
   /* flecha de dirección */
-  .nav{display:flex;align-items:center;gap:18px;margin-top:28px;padding:16px 18px;border:1px solid var(--line);
-    border-radius:var(--r);background:rgba(255,255,255,.55)}
-  .nav svg{flex:none;width:72px;height:72px;transition:transform .25s linear}
+  .nav{display:flex;align-items:center;gap:18px;margin-top:26px;padding:16px 18px;border-radius:22px}
+  .nav svg{flex:none;width:72px;height:72px;transition:transform .25s linear;filter:drop-shadow(0 4px 14px color-mix(in srgb,var(--glow) 60%,transparent))}
   .nav svg path{fill:var(--ink)}
   .nav b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .nav span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
   .nav[data-s=here] svg,.nav[data-s=none] svg{display:none}
   .nav[data-s=here]{border-color:var(--ok)}
 
-  .route{list-style:none;padding:0;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:32px}
-  .route li{height:4px;border-radius:2px;background:var(--line);transition:background-color .3s}
+  .route{list-style:none;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:5px;margin-top:30px}
+  .route li{height:4px;border-radius:2px;background:rgba(255,255,255,.16);transition:background-color .3s}
   .route li[aria-current=step]{background:var(--ink)}
 
-  .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;padding:12px 14px;
-    border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.55);font-size:15px}
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;padding:10px 14px;border-radius:var(--r);font-size:15px}
   .banner button{min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 
-  .meter{margin:28px 0 8px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-  .meter b{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .5s ease}
+  .meter{margin:28px 0 8px;height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .meter b{display:block;height:100%;width:0;background:var(--ink);border-radius:inherit;transition:width .5s ease}
   .big{font-size:56px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
 
-  /* buttons */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:var(--r);
-    border:1px solid var(--ink);background:var(--ink);color:var(--tone);font-weight:600;
-    transition:transform .15s ease,background-color .2s,color .2s}
+  /* botones */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 26px;border-radius:99px;
+    border:1px solid transparent;background:#F3F5F9;color:#0B0D12;font-weight:700;
+    box-shadow:0 8px 28px color-mix(in srgb,var(--glow) 35%,transparent);
+    transition:transform .15s ease,background-color .2s,box-shadow .2s}
   .btn:hover{transform:translateY(-2px)}
   .btn:active{transform:translateY(0) scale(.98)}
-  .btn.ghost{background:transparent;color:var(--ink)}
-  .btn.ghost:hover{background:rgba(22,21,15,.06)}
+  .btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(255,255,255,.2);box-shadow:none}
+  .btn.ghost:hover{background:rgba(255,255,255,.14)}
   .btn.full{width:100%}
-  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-  /* bottom bar */
-  .bar{position:fixed;inset:auto 0 0 0;z-index:6;background:color-mix(in srgb,var(--tone) 92%,transparent);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  /* barra inferior */
+  .bar{position:fixed;inset:auto 0 0 0;z-index:6;background:rgba(9,11,16,.6);border-top:1px solid var(--line);
+    backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
     padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 
-  /* sheet */
-  dialog{width:100%;max-width:560px;max-height:88dvh;overflow:auto;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;
-    padding:20px 20px calc(20px + env(safe-area-inset-bottom));background:#FBFAF6;color:var(--ink)}
-  dialog::backdrop{background:rgba(22,21,15,.45)}
+  /* hoja de selección */
+  dialog{width:100%;max-width:560px;max-height:88dvh;overflow:auto;margin:auto auto 0;border:1px solid rgba(255,255,255,.16);border-bottom:0;
+    border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));background:rgba(20,23,32,.9);color:var(--ink);
+    backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
+  dialog::backdrop{background:rgba(0,0,0,.55)}
   dialog[open]{animation:sheet .3s cubic-bezier(.2,.7,.2,1)}
   @keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
   dialog h2{font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
   dialog .sub{font-size:15px;margin-bottom:16px}
   .opts{display:grid;gap:8px;margin-bottom:12px}
-  .opt{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;text-align:left;
-    border:1px solid var(--line);border-radius:var(--r);background:#fff;transition:transform .15s,border-color .2s}
-  .opt:hover{transform:translateY(-2px);border-color:var(--ink)}
+  .opt{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;text-align:left;border-radius:var(--r);
+    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);transition:transform .15s,border-color .2s,background-color .2s}
+  .opt:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
   .opt:active{transform:scale(.99)}
   .opt small{color:var(--muted);font-variant-numeric:tabular-nums}
 
-  /* qr scanner */
+  /* entorno cercano */
+  .env{margin-top:32px}
+  .env h2{font-size:22px;letter-spacing:-.02em;margin-bottom:12px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip-btn,.retry{flex:none;min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.18);border-radius:99px;background:rgba(255,255,255,.07);
+    font-size:15px;transition:transform .15s,background-color .2s,color .2s}
+  .chip-btn:hover,.retry:hover{transform:translateY(-2px)}
+  .chip-btn:active,.retry:active{transform:scale(.97)}
+  .chip-btn[aria-pressed=true]{background:var(--ink);color:#0B0D12;border-color:var(--ink)}
+  .places{list-style:none;padding:0;display:grid;gap:8px}
+  .places a{display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:10px 16px;border-radius:var(--r);color:inherit;text-decoration:none;
+    transition:transform .15s,border-color .2s}
+  .places a:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.4)}
+  .places a:active{transform:scale(.99)}
+  .places b{font-weight:600}
+  .places span{font-size:14px;color:var(--muted)}
+  .attr{font-size:13px;margin-top:12px}
+  .attr a{color:inherit}
+
+  /* voz en off */
+  .tools{display:flex;gap:2px}
+  .bar .wrap{display:grid;gap:10px}
+  body.has-voice{--bar:170px}
+  .voice{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:99px;font-size:14px;line-height:1.3}
+  .voice[hidden]{display:none}
+  .voice .eq{flex:none;display:flex;align-items:flex-end;gap:2px;height:16px}
+  .voice .eq i{width:3px;height:4px;border-radius:2px;background:var(--ink)}
+  .voice[data-s=play] .eq i{animation:eq .9s ease-in-out infinite alternate}
+  .voice .eq i:nth-child(2){animation-delay:-.3s}
+  .voice .eq i:nth-child(3){animation-delay:-.6s}
+  @keyframes eq{to{height:16px}}
+  .voice .cap{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
+  .voice .icon{flex:none;width:40px;height:40px}
+
+  /* escáner QR */
   #scan{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
   #scan.on{display:flex}
   #scan video{flex:1;width:100%;object-fit:cover}
   #scan .btn{margin:16px 20px calc(16px + env(safe-area-inset-bottom))}
 
-  /* debug */
-  #dbg{font:12px/1.5 ui-monospace,Menlo,monospace;background:#16150F;color:#E7E4D8;padding:10px 12px;border-radius:12px;margin-bottom:20px;white-space:pre-wrap}
+  /* depuración */
+  #dbg{font:12px/1.5 ui-monospace,Menlo,monospace;background:#000;color:#E7E4D8;padding:10px 12px;border-radius:12px;margin-bottom:20px;white-space:pre-wrap;border:1px solid var(--line)}
   #dbg .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   #dbg button{border:1px solid #555;background:transparent;color:#E7E4D8;border-radius:8px;padding:8px 10px;min-height:36px;font-size:12px}
 
   @media (prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important}
+    *,*::before{animation:none!important;transition:none!important}
   }
 </style>
 </head>
@@ -147,19 +263,39 @@
 
 <header>
   <div class="wrap">
-    <span class="mark">Recorrido MWC</span>
-    <button class="icon" id="snd" type="button" aria-pressed="false" aria-label="Sonido de cambio de punto">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9v6h4l5 4V5L8 9H4z"/>
-        <path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
-        <path class="off" d="M17 9l5 6M22 9l-5 6"/>
-      </svg>
-    </button>
-    <span class="chip" id="chip" data-q="off" role="status" aria-live="polite"><i></i><span id="chipText">GPS apagado</span></span>
+    <a class="avatar" id="wa" href="https://wa.me/34626692782" target="_blank" rel="noopener noreferrer" data-i18n-aria="wa_label">
+      <img src="avatar.jpg" alt="" width="40" height="40">
+      <span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2z"/></svg></span>
+    </a>
+    <button class="brand" type="button" data-act="home" data-i18n="brand">MWC Tours</button>
+    <div class="lang" role="group" data-i18n-aria="lang_label">
+      <button type="button" data-lang="es" aria-label="Español">ES</button>
+      <button type="button" data-lang="ca" aria-label="Català">CA</button>
+      <button type="button" data-lang="en" aria-label="English">EN</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
+  <div class="status">
+    <span class="chip glass" id="chip" data-q="off" role="status" aria-live="polite"><i></i><span id="chipText"></span></span>
+    <div class="tools">
+      <button class="icon" id="vo" type="button" aria-pressed="false" data-i18n-aria="vo_label">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+          <path class="off" d="M4 4l16 16"/>
+        </svg>
+      </button>
+      <button class="icon" id="snd" type="button" aria-pressed="false" data-i18n-aria="snd_label">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+          <path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+          <path class="off" d="M17 9l5 6M22 9l-5 6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
   <div id="dbgSlot"></div>
   <div id="stage"></div>
 </main>
@@ -168,57 +304,191 @@
 
 <div class="bar">
   <div class="wrap">
-    <button class="btn full" id="hereBtn" type="button">Estoy aquí</button>
+    <div class="voice glass" id="voice" data-s="idle" hidden>
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="cap" id="cap"></span>
+      <button class="icon" id="vpause" type="button" aria-pressed="false" data-i18n-aria="vo_pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 5v14M15 5v14"/><path class="off" d="M8 5l11 7-11 7z"/></svg>
+      </button>
+      <button class="icon" id="vskip" type="button" data-i18n-aria="vo_skip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM19 5v14"/></svg>
+      </button>
+    </div>
+    <button class="btn full" id="hereBtn" type="button" data-i18n="here"></button>
   </div>
 </div>
 
 <dialog id="sheet" aria-labelledby="sheetTitle">
-  <h2 id="sheetTitle">¿Dónde estás?</h2>
-  <p class="sub">Elige tu punto y el contenido cambia al momento.</p>
+  <h2 id="sheetTitle" data-i18n="sheet_title"></h2>
+  <p class="sub" data-i18n="sheet_sub"></p>
   <div class="opts" id="opts"></div>
   <div class="opts" id="extra"></div>
-  <button class="btn ghost full" type="button" id="closeSheet">Cerrar</button>
+  <button class="btn ghost full" type="button" id="closeSheet" data-i18n="close"></button>
 </dialog>
 
-<div id="scan" aria-label="Escáner de código QR">
+<div id="scan" aria-label="QR">
   <video id="scanVideo" playsinline muted></video>
-  <button class="btn ghost full" type="button" id="scanClose" style="background:#fff">Cancelar</button>
+  <button class="btn full" type="button" id="scanClose" data-i18n="cancel"></button>
 </div>
 
+<script src="config.js"></script>
 <script>
-/* ───────────────────────── Contenido ─────────────────────────
-   Sustituye los textos por el contenido real de cada punto.
-   Entrada, Terraza y Sala juegos están a 11-12 m entre sí; Carrer, a 40-50 m;
-   los cuatro últimos, a 6 km de Carrer y a 120-200 m entre sí.                */
+/* ───────────────────────── Textos (ES · CA · EN) ───────────────────────── */
+const I18N = {
+ es:{
+  pageTitle:'MWC Tours · Accenture', brand:'MWC Tours',
+  wa_label:'Escríbeme por WhatsApp', wa_text:'Hola, te escribo desde los MWC Tours de Accenture.',
+  lang_label:'Idioma', snd_label:'Sonido al cambiar de punto',
+  chip_off:'GPS apagado', chip_blocked:'Bloqueado', chip_none:'Sin señal', chip_search:'Buscando…',
+  here:'Estoy aquí',
+  home_eyebrow:'MWC Tours · Accenture',
+  home_h1:'Te damos la bienvenida a los MWC Tours de Accenture',
+  home_lead:'Una experiencia de 1 hora para descubrir las novedades de este año bajo la perspectiva del negocio digital y su impacto en las diferentes industrias.',
+  fact1_n:'1 h', fact1_l:'de experiencia', fact2_l:'puntos', fact3_n:'ES·CA·EN', fact3_l:'idiomas',
+  home_cta:'Empezar recorrido',
+  home_hint:'Activa la ubicación y el contenido cambia solo en cada punto. Una flecha te guía hasta el punto exacto.',
+  home_manual:'Elegir punto a mano',
+  stop_lead:'Descubre las novedades de este punto del recorrido.',
+  stop_body:'Texto de ejemplo: sustituye este texto por la información real de {poi}.',
+  banner_manual:'Punto elegido a mano', back_auto:'Volver a automático', enable_loc:'Activar ubicación',
+  unsup_step:'Sin GPS', unsup_h:'Ubicación no disponible', unsup_lead:'Este navegador no ofrece geolocalización.', unsup_body:'Usa «Estoy aquí» para elegir tu punto.',
+  err_step:'Sin señal', err_h:'No se obtiene posición', err_lead_denied:'Permiso de ubicación denegado.', err_lead:'El GPS no responde.',
+  err_body:'Elige tu punto con «Estoy aquí».', err_body_denied:'Permítela en los ajustes del sitio o elige tu punto con «Estoy aquí».', retry:'Reintentar',
+  seek_step:'Buscando señal', seek_h:'Afinando la posición', seek_lead:'Se necesita ±{acc} m para fijar tu punto.',
+  seek_body:'Sal a cielo abierto y espera unos segundos. Si no mejora, usa «Estoy aquí».',
+  out_step:'Fuera de recorrido', out_h:'Estás lejos de los puntos', out_lead:'El más cercano es {name}.',
+  out_body:'El contenido aparece al acercarte a menos de {enter} m. Sigue la flecha.',
+  nav_here:'Estás en el punto', nav_compass:'hasta el punto exacto', nav_gps:'según tu dirección al caminar', nav_north:'arriba es el norte',
+  nav_nopos:'Sin posición', nav_wait:'Esperando señal GPS',
+  sheet_title:'¿Dónde estás?', sheet_sub:'Elige tu punto y el contenido cambia al momento.', scan:'Escanear código QR',
+  scan_hint:'También puedes escanear el QR del punto con la cámara del móvil.', close:'Cerrar', cancel:'Cancelar',
+  env_title:'Cerca de aquí', env_loading:'Buscando en el entorno…', env_fail:'No se pudo cargar el entorno.',
+  env_none:'No hay lugares destacados a menos de {r} m.', filter_label:'Filtrar por tipo',
+  f_all:'Todo', f_eat:'Comer y beber', f_see:'Visitar', f_move:'Transporte', f_serv:'Servicios',
+  attr:'Datos de Google Maps', terms:'Términos', priv:'Privacidad', sources:'Fuentes',
+  env_nokey:'Falta la clave de Google Maps en config.js: sin ella no se muestra «Cerca de aquí».',
+  car_title:'Novedades y noticias', car_aria:'Novedades y noticias de {poi}', tags:['Novedad','Noticia','Tendencia'],
+  card_title:'Contenido {n} de {poi}', card_text:'Aquí irán las novedades y noticias vinculadas a este punto.', card_more:'Leer más',
+  route_aria:'Recorrido: punto {n} de {total}',
+  vo_label:'Voz en off', vo_pause:'Pausar o reanudar la voz', vo_skip:'Saltar al siguiente mensaje',
+  hall:'Hall {n}', no_hall:'Fuera de la feria',
+  voice_weather:'Ahora mismo: {desc}, {t} grados.', voice_food:'Si te entra hambre, cerca de aquí puedes comer en {list}.'
+ },
+ ca:{
+  pageTitle:'MWC Tours · Accenture', brand:'MWC Tours',
+  wa_label:'Escriu-me per WhatsApp', wa_text:'Hola, t\'escric des dels MWC Tours d\'Accenture.',
+  lang_label:'Idioma', snd_label:'So en canviar de punt',
+  chip_off:'GPS apagat', chip_blocked:'Bloquejat', chip_none:'Sense senyal', chip_search:'Cercant…',
+  here:'Sóc aquí',
+  home_eyebrow:'MWC Tours · Accenture',
+  home_h1:'Et donem la benvinguda als MWC Tours d\'Accenture',
+  home_lead:'Una experiència d\'1 hora per descobrir les novetats d\'aquest any des de la perspectiva del negoci digital i el seu impacte en les diferents indústries.',
+  fact1_n:'1 h', fact1_l:'d\'experiència', fact2_l:'punts', fact3_n:'ES·CA·EN', fact3_l:'idiomes',
+  home_cta:'Comença el recorregut',
+  home_hint:'Activa la ubicació i el contingut canvia sol a cada punt. Una fletxa et guia fins al punt exacte.',
+  home_manual:'Tria el punt a mà',
+  stop_lead:'Descobreix les novetats d\'aquest punt del recorregut.',
+  stop_body:'Text d\'exemple: substitueix aquest text per la informació real de {poi}.',
+  banner_manual:'Punt triat a mà', back_auto:'Torna a automàtic', enable_loc:'Activa la ubicació',
+  unsup_step:'Sense GPS', unsup_h:'Ubicació no disponible', unsup_lead:'Aquest navegador no ofereix geolocalització.', unsup_body:'Fes servir «Sóc aquí» per triar el teu punt.',
+  err_step:'Sense senyal', err_h:'No s\'obté la posició', err_lead_denied:'Permís d\'ubicació denegat.', err_lead:'El GPS no respon.',
+  err_body:'Tria el teu punt amb «Sóc aquí».', err_body_denied:'Permet-la als ajustos del lloc o tria el teu punt amb «Sóc aquí».', retry:'Torna-ho a provar',
+  seek_step:'Cercant senyal', seek_h:'Afinant la posició', seek_lead:'Cal ±{acc} m per fixar el teu punt.',
+  seek_body:'Surt a cel obert i espera uns segons. Si no millora, fes servir «Sóc aquí».',
+  out_step:'Fora del recorregut', out_h:'Ets lluny dels punts', out_lead:'El més proper és {name}.',
+  out_body:'El contingut apareix en apropar-te a menys de {enter} m. Segueix la fletxa.',
+  nav_here:'Ets al punt', nav_compass:'fins al punt exacte', nav_gps:'segons la teva direcció en caminar', nav_north:'a dalt és el nord',
+  nav_nopos:'Sense posició', nav_wait:'Esperant senyal GPS',
+  sheet_title:'On ets?', sheet_sub:'Tria el teu punt i el contingut canvia a l\'instant.', scan:'Escaneja un codi QR',
+  scan_hint:'També pots escanejar el QR del punt amb la càmera del mòbil.', close:'Tanca', cancel:'Cancel·la',
+  env_title:'A prop d\'aquí', env_loading:'Cercant a l\'entorn…', env_fail:'No s\'ha pogut carregar l\'entorn.',
+  env_none:'No hi ha llocs destacats a menys de {r} m.', filter_label:'Filtra per tipus',
+  f_all:'Tot', f_eat:'Menjar i beure', f_see:'Visitar', f_move:'Transport', f_serv:'Serveis',
+  attr:'Dades de Google Maps', terms:'Termes', priv:'Privacitat', sources:'Fonts',
+  env_nokey:'Falta la clau de Google Maps a config.js: sense ella no es mostra «A prop d\'aquí».',
+  car_title:'Novetats i notícies', car_aria:'Novetats i notícies de {poi}', tags:['Novetat','Notícia','Tendència'],
+  card_title:'Contingut {n} de {poi}', card_text:'Aquí aniran les novetats i notícies vinculades a aquest punt.', card_more:'Llegir més',
+  route_aria:'Recorregut: punt {n} de {total}',
+  vo_label:'Veu en off', vo_pause:'Pausa o represa la veu', vo_skip:'Salta al missatge següent',
+  hall:'Hall {n}', no_hall:'Fora de la fira',
+  voice_weather:'Ara mateix: {desc}, {t} graus.', voice_food:'Si tens gana, a prop d\'aquí pots menjar a {list}.'
+ },
+ en:{
+  pageTitle:'MWC Tours · Accenture', brand:'MWC Tours',
+  wa_label:'Message me on WhatsApp', wa_text:'Hi, I\'m writing from Accenture\'s MWC Tours.',
+  lang_label:'Language', snd_label:'Sound when the stop changes',
+  chip_off:'GPS off', chip_blocked:'Blocked', chip_none:'No signal', chip_search:'Searching…',
+  here:'I\'m here',
+  home_eyebrow:'MWC Tours · Accenture',
+  home_h1:'Welcome to Accenture\'s MWC Tours',
+  home_lead:'A 1-hour experience to discover this year\'s highlights through the lens of digital business and its impact across industries.',
+  fact1_n:'1 h', fact1_l:'experience', fact2_l:'stops', fact3_n:'ES·CA·EN', fact3_l:'languages',
+  home_cta:'Start the tour',
+  home_hint:'Turn on location and the content changes by itself at every stop. An arrow guides you to the exact spot.',
+  home_manual:'Pick a stop manually',
+  stop_lead:'Discover what\'s new at this stop of the tour.',
+  stop_body:'Sample text: replace it with the real information about {poi}.',
+  banner_manual:'Stop picked manually', back_auto:'Back to automatic', enable_loc:'Turn on location',
+  unsup_step:'No GPS', unsup_h:'Location unavailable', unsup_lead:'This browser doesn\'t offer geolocation.', unsup_body:'Use “I\'m here” to pick your stop.',
+  err_step:'No signal', err_h:'Can\'t get your position', err_lead_denied:'Location permission denied.', err_lead:'The GPS isn\'t responding.',
+  err_body:'Pick your stop with “I\'m here”.', err_body_denied:'Allow it in the site settings or pick your stop with “I\'m here”.', retry:'Try again',
+  seek_step:'Looking for signal', seek_h:'Refining your position', seek_lead:'We need ±{acc} m to pin down your stop.',
+  seek_body:'Step out into the open and wait a few seconds. If it doesn\'t improve, use “I\'m here”.',
+  out_step:'Off the route', out_h:'You\'re far from the stops', out_lead:'The nearest is {name}.',
+  out_body:'The content appears when you get within {enter} m. Follow the arrow.',
+  nav_here:'You\'re at the spot', nav_compass:'to the exact spot', nav_gps:'based on your walking direction', nav_north:'up is north',
+  nav_nopos:'No position', nav_wait:'Waiting for GPS signal',
+  sheet_title:'Where are you?', sheet_sub:'Pick your stop and the content changes instantly.', scan:'Scan QR code',
+  scan_hint:'You can also scan the stop\'s QR code with your phone camera.', close:'Close', cancel:'Cancel',
+  env_title:'Nearby', env_loading:'Looking around…', env_fail:'Couldn\'t load the surroundings.',
+  env_none:'No notable places within {r} m.', filter_label:'Filter by type',
+  f_all:'All', f_eat:'Food & drink', f_see:'Sights', f_move:'Transport', f_serv:'Services',
+  attr:'Data from Google Maps', terms:'Terms', priv:'Privacy', sources:'Sources',
+  env_nokey:'Google Maps key missing in config.js: “Nearby” is hidden without it.',
+  car_title:'News & updates', car_aria:'News and updates for {poi}', tags:['New','News','Trend'],
+  card_title:'Content {n} for {poi}', card_text:'The news and updates linked to this stop will go here.', card_more:'Read more',
+  route_aria:'Tour: stop {n} of {total}',
+  vo_label:'Voice-over', vo_pause:'Pause or resume the voice', vo_skip:'Skip to the next message',
+  hall:'Hall {n}', no_hall:'Outside the fair',
+  voice_weather:'Right now: {desc}, {t} degrees.', voice_food:'If you get hungry, you can eat nearby at {list}.'
+ }
+};
+let lang = 'es';
+try{
+  const s = localStorage.getItem('mwc-lang');
+  if (I18N[s]) lang = s;
+  else { const n = (navigator.language || 'es').slice(0,2).toLowerCase(); if (I18N[n]) lang = n; }
+}catch(e){}
+const t = (k, v) => {
+  let s = I18N[lang][k] ?? I18N.es[k];
+  if (typeof s === 'string' && v) s = s.replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+  return s;
+};
+const L = v => typeof v === 'string' ? v : (v?.[lang] ?? v?.es ?? '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ───────────────────────── Puntos ─────────────────────────
+   name / lead / body pueden ser texto o {es,ca,en}.
+   cards (opcional): [{ tag, title, text, url?, img? }] con cada campo texto o {es,ca,en}.
+   Sin `cards` se muestran 3 tarjetas de ejemplo.                                      */
 const POIS = [
-  { id:'entrada',     lat:41.40538138003932,  lon:2.1604617795283856, tone:'#F4F1EA', name:'Entrada',
-    lead:'Aquí empieza el recorrido.',
-    body:'Desde este punto el contenido cambia solo, a medida que te mueves por el espacio.' },
-  { id:'terraza',     lat:41.40537584723314,  lon:2.16059991329336,   tone:'#E4EBDD', name:'Terraza',
-    lead:'El espacio exterior del recorrido.',
-    body:'Contenido de la terraza: sustituye este texto por la información real de este punto.' },
-  { id:'sala-juegos', lat:41.405471910319854, lon:2.160526823545905,  tone:'#F2E1D5', name:'Sala juegos',
-    lead:'La sala de juegos.',
-    body:'Contenido de la sala de juegos: sustituye este texto por la información real de este punto.' },
-  { id:'carrer',      lat:41.40589170067902,  lon:2.1608779680131174, tone:'#E2E6EE', name:'Carrer',
-    lead:'La calle, fuera del edificio.',
-    body:'Contenido de Carrer: sustituye este texto por la información real de este punto.' },
-  { id:'huawei',      lat:41.35329500016464,  lon:2.129425599682017,  tone:'#F0E0DE', name:'Huawei',
-    lead:'Primera parada del recinto.',
-    body:'Contenido de Huawei: sustituye este texto por la información real de este punto.' },
-  { id:'honor',       lat:41.35453526062185,  lon:2.131115640803911,  tone:'#DFE9F1', name:'Honor',
-    lead:'Segunda parada del recinto.',
-    body:'Contenido de Honor: sustituye este texto por la información real de este punto.' },
-  { id:'accenture',   lat:41.35511140947309,  lon:2.133121227470822,  tone:'#EAE5D3', name:'Accenture',
-    lead:'Tercera parada del recinto.',
-    body:'Contenido de Accenture: sustituye este texto por la información real de este punto.' },
-  { id:'mobile-world-capital', lat:41.35557889192879, lon:2.134404626637015, tone:'#DBEBE7', name:'Mobile World Capital',
-    lead:'Última parada del recinto.',
-    body:'Contenido de Mobile World Capital: sustituye este texto por la información real de este punto.' }
+  { id:'terraza', hall:null, lat:41.40537584723314, lon:2.16059991329336, glow:'#34D399',
+    name:{es:'Terraza', ca:'Terrassa', en:'Terrace'} },
+  { id:'carrer', hall:0, lat:41.40589170067902, lon:2.1608779680131174, glow:'#38BDF8',
+    name:'Carrer' },
+  { id:'huawei', hall:1, lat:41.35329500016464, lon:2.129425599682017, glow:'#FB7185',
+    name:'Huawei' },
+  { id:'honor', hall:3, lat:41.35453526062185, lon:2.131115640803911, glow:'#FBBF24',
+    name:'Honor' },
+  { id:'accenture', hall:4, lat:41.35511140947309, lon:2.133121227470822, glow:'#A3E635',
+    name:'Accenture' },
+  { id:'mobile-world-capital', hall:6, lat:41.35557889192879, lon:2.134404626637015, glow:'#FB923C',
+    name:'Mobile World Capital' }
 ];
+const HOME_GLOW = ['#38BDF8', '#34D399'];
 
 /* ───────────────────────── Parámetros ─────────────────────────
-   Se pueden ajustar por URL: ?acc=15&enter=15&exit=25&debug       */
+   Ajustables por URL: ?acc=15&enter=15&exit=25&debug              */
 const Q = new URLSearchParams(location.search);
 const CFG = {
   accMax:  +Q.get('acc')   || 15,   // m: lecturas peores se descartan
@@ -226,7 +496,7 @@ const CFG = {
   exit:    +Q.get('exit')  || 25,   // m: histéresis, para salir hace falta pasar de aquí
   margin:  0,                       // m: 0 = siempre manda el punto más cercano
   confirm: 1,                       // lecturas que confirman el cambio (1 = inmediato)
-  windowMs: 3000,                   // ventana de suavizado, corta para reaccionar rápido
+  windowMs: 3000,                   // ventana de suavizado
   weakAfterMs: 12000,               // sin lectura buena en este tiempo = señal insuficiente
   here: 4                           // m: a menos de esto, "estás en el punto"
 };
@@ -235,7 +505,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ───────────────────────── Estado ───────────────────────── */
 const S = {
-  watching:false, error:null,
+  home:true, watching:false, error:null,
   samples:[], lastFix:null, lastGoodAt:0,
   current:null, pending:null, manual:null,
   smooth:null, dists:null
@@ -251,7 +521,7 @@ function dist(a,b){
   const x=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)/2*r), y=(b.lat-a.lat)*r;
   return Math.hypot(x,y)*R;
 }
-function bearing(a,b){            // grados desde el norte, sentido horario
+function bearing(a,b){
   const r=Math.PI/180;
   const dx=(b.lon-a.lon)*Math.cos((a.lat+b.lat)/2*r), dy=b.lat-a.lat;
   return (Math.atan2(dx,dy)/r + 360) % 360;
@@ -259,7 +529,7 @@ function bearing(a,b){            // grados desde el norte, sentido horario
 
 /* ───────────────────────── Pipeline de posición ─────────────────────────
    1. filtra por accuracy  2. media ponderada (1/acc² × recencia)
-   3. punto más cercano, con histéresis solo para salir de la ruta      */
+   3. gana siempre el punto más cercano; la histéresis solo vale para salir de la ruta */
 function feed(fix){
   S.lastFix = fix;
   if (fix.spd > .7 && fix.hdg != null && !isNaN(fix.hdg)) gpsHdg = fix.hdg;
@@ -268,7 +538,6 @@ function feed(fix){
 
   if (S.samples.length){
     let w=0, la=0, lo=0;
-    /* peso = 1/acc² × recencia (la mitad cada segundo): reacciona rápido al andar */
     for (const s of S.samples){ const k=Math.pow(.5,(fix.t-s.t)/1000)/(s.acc*s.acc); w+=k; la+=s.lat*k; lo+=s.lon*k; }
     S.smooth = {lat:la/w, lon:lo/w};
     S.dists = POIS.map(p => ({id:p.id, d:dist(S.smooth,p)})).sort((a,b)=>a.d-b.d);
@@ -276,8 +545,6 @@ function feed(fix){
   }
   update();
 }
-
-/* Si varios puntos solapan, gana el más cercano. */
 function evaluate(){
   const [near] = S.dists;
   if (!S.current){
@@ -293,7 +560,6 @@ function evaluate(){
     if (dc > CFG.exit && near.d > CFG.enter) S.current = null;
   }
 }
-
 function weak(){
   return !S.samples.length || Date.now() - S.lastGoodAt > CFG.weakAfterMs;
 }
@@ -318,10 +584,8 @@ document.addEventListener('visibilitychange', () => {
 });
 function buzz(){ try{ navigator.vibrate?.(40); }catch(e){} }
 
-/* ───────────────────────── Brújula y flecha ─────────────────────────
-   iOS: webkitCompassHeading (pide permiso). Android: deviceorientationabsolute.
-   Sin brújula: usa el rumbo del GPS al caminar; si no, el norte queda arriba. */
-let heading = null, gpsHdg = null, arrowAngle = 0;
+/* ───────────────────────── Brújula y flecha ───────────────────────── */
+let heading = null, gpsHdg = null, arrowAngle = 0, compassOn = false;
 function compassHeading(alpha,beta,gamma){
   const r = Math.PI/180, x = (beta||0)*r, y = (gamma||0)*r, z = alpha*r;
   const cY=Math.cos(y), cZ=Math.cos(z), sX=Math.sin(x), sY=Math.sin(y), sZ=Math.sin(z);
@@ -334,10 +598,9 @@ function onOrient(e){
   else if (e.absolute && e.alpha != null) h = compassHeading(e.alpha, e.beta, e.gamma);
   if (h == null) return;
   if (heading == null) heading = h;
-  else heading = (heading + ((h - heading + 540) % 360 - 180) * .3 + 360) % 360;   // suaviza
+  else heading = (heading + ((h - heading + 540) % 360 - 180) * .3 + 360) % 360;
   updateArrow();
 }
-let compassOn = false;
 async function enableCompass(){
   if (compassOn) return;
   try{
@@ -349,31 +612,28 @@ async function enableCompass(){
   addEventListener('deviceorientationabsolute', onOrient, true);
   addEventListener('deviceorientation', onOrient, true);
 }
-
 function navHTML(){
-  return `<div class="nav" id="nav" data-s="none">
+  return `<div class="nav glass" id="nav" data-s="none">
     <svg id="arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L52 56 L32 44 L12 56 Z"/></svg>
-    <div><b id="navDist">—</b><span id="navHint">Esperando señal GPS</span></div></div>`;
+    <div><b id="navDist">—</b><span id="navHint"></span></div></div>`;
 }
-
 function updateArrow(){
   const nav = $('#nav'); if (!nav) return;
   const id = poiOf(lastKey) || S.dists?.[0]?.id;
   const pos = S.smooth || S.lastFix;
   if (!pos || !id){
-    nav.dataset.s = 'none'; $('#navDist').textContent = 'Sin posición'; $('#navHint').textContent = 'Esperando señal GPS';
+    nav.dataset.s = 'none'; $('#navDist').textContent = t('nav_nopos'); $('#navHint').textContent = t('nav_wait');
     return;
   }
   const p = byId(id), d = dist(pos,p);
-  const nn = $('#nearName'); if (nn) nn.textContent = p.name;
+  const nn = $('#nearName'); if (nn) nn.textContent = L(p.name);
   const here = d <= CFG.here;
   nav.dataset.s = here ? 'here' : 'go';
-  $('#navDist').textContent = here ? 'Estás en el punto' : fmt(d);
+  $('#navDist').textContent = here ? t('nav_here') : fmt(d);
   const src = heading != null ? 'compass' : gpsHdg != null ? 'gps' : 'north';
-  $('#navHint').textContent = here ? p.name :
-    ({compass:'hasta el punto exacto', gps:'según tu dirección al caminar', north:'arriba es el norte'})[src];
+  $('#navHint').textContent = here ? L(p.name) : t('nav_' + src);
   const target = bearing(pos,p) - (heading ?? gpsHdg ?? 0);
-  arrowAngle += ((target - arrowAngle) % 360 + 540) % 360 - 180;                    // giro por el camino corto
+  arrowAngle += ((target - arrowAngle) % 360 + 540) % 360 - 180;
   $('#arrow').style.transform = `rotate(${arrowAngle}deg)`;
 }
 
@@ -389,15 +649,15 @@ function unlockAudio(){
 ['pointerdown','touchend','keydown'].forEach(ev => addEventListener(ev, unlockAudio, {passive:true}));
 function chime(){
   if (muted || !actx || actx.state !== 'running') return;
-  const t = actx.currentTime;
+  const now = actx.currentTime;
   [[587.33,0],[880,.11],[1174.66,.22]].forEach(([f,o]) => {
     const os = actx.createOscillator(), g = actx.createGain();
     os.type = 'sine'; os.frequency.value = f;
-    g.gain.setValueAtTime(0, t+o);
-    g.gain.linearRampToValueAtTime(.2, t+o+.015);
-    g.gain.exponentialRampToValueAtTime(.0001, t+o+.5);
+    g.gain.setValueAtTime(0, now+o);
+    g.gain.linearRampToValueAtTime(.2, now+o+.015);
+    g.gain.exponentialRampToValueAtTime(.0001, now+o+.5);
     os.connect(g).connect(actx.destination);
-    os.start(t+o); os.stop(t+o+.55);
+    os.start(now+o); os.stop(now+o+.55);
   });
 }
 function setMuted(m){
@@ -407,112 +667,194 @@ function setMuted(m){
 $('#snd').addEventListener('click', () => { unlockAudio(); setMuted(!muted); if (!muted) chime(); });
 setMuted(muted);
 
+/* ───────────────────────── Idioma ───────────────────────── */
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.title = t('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t(e.dataset.i18nAria)));
+  $('#wa').href = 'https://wa.me/34626692782?text=' + encodeURIComponent(t('wa_text'));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+}
+function setLang(l){
+  lang = l;
+  try{ localStorage.setItem('mwc-lang', l); }catch(e){}
+  applyStatic(); render(true); update();
+}
+document.querySelector('.lang').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== lang) setLang(b.dataset.lang);
+});
+
 /* ───────────────────────── Vistas ───────────────────────── */
-let lastKey = '', swapTimer = null;
+let lastKey = '', swapTimer = null, envTimer = null;
 const poiOf = key => key && key.startsWith('poi:') ? key.split(':')[1] : null;
 
 function viewKey(){
+  if (S.home) return 'home';
   if (S.manual) return 'poi:' + S.manual + ':m';
   if (S.error === 'unsupported') return 'unsupported';
-  if (!S.watching) return S.error ? 'gate:' + S.error : 'gate';
+  if (!S.watching) return 'home';
   if (S.current && !S.error) return 'poi:' + S.current;
   if (S.error) return 'err:' + S.error;
   if (weak()) return 'seek';
   return 'outside';
 }
 
+function carouselHTML(p){
+  const name = L(p.name);
+  const tags = t('tags');
+  const cards = p.cards || [0,1,2].map(i => ({ tag:tags[i], title:t('card_title',{n:i+1,poi:name}), text:t('card_text') }));
+  const hues = ['var(--glow)', '#38BDF8', '#FBBF24'];
+  return `<section class="carwrap" aria-labelledby="carT">
+    <h2 class="sect" id="carT">${esc(t('car_title'))}</h2>
+    <div class="orbs" aria-hidden="true"><i></i><i></i></div>
+    <div class="car" id="car" tabindex="0" role="group" aria-label="${esc(t('car_aria',{poi:name}))}">
+      ${cards.map((c,i) => {
+        const tag = L(c.tag), title = L(c.title), text = L(c.text);
+        const inner = `<span class="tag">${esc(tag)}</span><span class="num" aria-hidden="true">${pad(i+1)}</span>
+          <h3>${esc(title)}</h3><p>${esc(text)}</p>${c.url ? `<span class="more">${esc(t('card_more'))} →</span>` : ''}`;
+        const style = `--c:${hues[i % hues.length]}${c.img ? `;background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65)),url('${esc(c.img)}')` : ''}`;
+        return c.url
+          ? `<a class="card" ${c.img?'data-img':''} style="${style}" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          : `<article class="card" ${c.img?'data-img':''} style="${style}">${inner}</article>`;
+      }).join('')}
+    </div>
+    <div class="dots" id="dots" aria-hidden="true">${cards.map((_,i) => `<i class="${i===0?'on':''}"></i>`).join('')}</div>
+  </section>`;
+}
+function initCarousel(){
+  const car = $('#car'); if (!car) return;
+  const dots = [...document.querySelectorAll('#dots i')];
+  car.addEventListener('scroll', () => {
+    const c = car.children[0]; if (!c) return;
+    const gap = parseFloat(getComputedStyle(car).columnGap) || 14;
+    const i = Math.round(car.scrollLeft / (c.offsetWidth + gap));
+    dots.forEach((d,k) => d.classList.toggle('on', k === i));
+  }, {passive:true});
+}
+
 function poiView(id, manual){
-  const p = byId(id);
+  const p = byId(id), i = POIS.indexOf(p), name = L(p.name);
+  const lead = p.lead ? L(p.lead) : t('stop_lead');
+  const body = p.body ? L(p.body) : t('stop_body', {poi:name});
   return `
     <div class="view">
-      ${manual ? `<div class="banner"><span>Punto elegido a mano</span>
-        <button type="button" data-act="auto">${S.watching ? 'Volver a automático' : 'Activar ubicación'}</button></div>` : '<span></span>'}
-      <p class="step">${pad(POIS.indexOf(p)+1)} / ${pad(POIS.length)}</p>
-      <h1>${p.name}</h1>
-      <p class="lead">${p.lead}</p>
-      <p>${p.body}</p>
+      ${manual ? `<div class="banner glass"><span>${esc(t('banner_manual'))}</span>
+        <button type="button" data-act="auto">${esc(S.watching ? t('back_auto') : t('enable_loc'))}</button></div>` : '<span></span>'}
+      <p class="step">${esc(p.hall === null ? t('no_hall') : t('hall',{n:p.hall}))} · ${pad(i+1)} / ${pad(POIS.length)}</p>
+      <h1>${esc(name)}</h1>
+      <p class="lead">${esc(lead)}</p>
+      <p>${esc(body)}</p>
+      ${carouselHTML(p)}
       ${navHTML()}
-      <ol class="route" aria-label="Recorrido: punto ${POIS.indexOf(p)+1} de ${POIS.length}">
-        ${POIS.map(o => `<li ${o===p?'aria-current="step"':''} title="${o.name}"></li>`).join('')}
+      <section class="env" id="env" hidden></section>
+      <ol class="route" style="--n:${POIS.length}" aria-label="${esc(t('route_aria',{n:i+1,total:POIS.length}))}">
+        ${POIS.map(o => `<li ${o===p?'aria-current="step"':''} title="${esc(L(o.name))}"></li>`).join('')}
       </ol>
     </div>`;
 }
+function homeView(){
+  return `<div class="view">
+    <p class="eyebrow">${esc(t('home_eyebrow'))}</p>
+    <h1>${esc(t('home_h1'))}</h1>
+    <p class="lead">${esc(t('home_lead'))}</p>
+    <ul class="facts glass">
+      <li><b>${esc(t('fact1_n'))}</b><span>${esc(t('fact1_l'))}</span></li>
+      <li><b>${POIS.length}</b><span>${esc(t('fact2_l'))}</span></li>
+      <li><b>${esc(t('fact3_n'))}</b><span>${esc(t('fact3_l'))}</span></li>
+    </ul>
+    <p><button class="btn" type="button" data-act="begin">${esc(t('home_cta'))}</button></p>
+    <p class="hint">${esc(t('home_hint'))}</p>
+    <button class="link" type="button" data-act="manual">${esc(t('home_manual'))}</button>
+  </div>`;
+}
 
-/* Al pasar de un punto a otro: círculo de color + sonido + vibración, y el contenido cambia a mitad. */
+/* Al pasar de un punto a otro: onda de color + sonido + vibración, y el contenido cambia a mitad. */
 function render(force){
   const key = viewKey();
   if (!force && key === lastKey) return;
   const prev = lastKey; lastKey = key;
   clearTimeout(swapTimer);
   const to = poiOf(key), from = poiOf(prev);
-  if (to && to !== from && prev !== '' && !REDUCED.matches){
+  if (to && to !== from && prev !== ''){
     chime(); buzz();
-    const w = $('#wipe');
-    w.classList.remove('go'); void w.offsetWidth;
-    w.style.background = byId(to).tone; w.classList.add('go');
-    swapTimer = setTimeout(() => build(key), 300);
-  } else {
-    if (to && to !== from && prev !== '') { chime(); buzz(); }
-    build(key);
+    if (!REDUCED.matches){
+      const w = $('#wipe');
+      w.classList.remove('go'); void w.offsetWidth;
+      w.style.background = `color-mix(in srgb, ${byId(to).glow} 38%, #090B10)`;
+      w.classList.add('go');
+      swapTimer = setTimeout(() => build(key), 300);
+      return;
+    }
   }
+  build(key);
 }
 
 function build(key){
-  let html = '';
+  let html = '', shown = null;
   if (key.startsWith('poi:')){
-    const id = S.manual || S.current || poiOf(key);
-    html = poiView(id, !!S.manual);
-    setTone(byId(id).tone);
+    shown = S.manual || S.current || poiOf(key);
+    html = poiView(shown, !!S.manual);
+    setGlow(byId(shown));
   } else {
-    setTone('#F4F1EA');
-    if (key === 'unsupported'){
-      html = `<div class="view"><p class="step">Sin GPS</p><h1>Ubicación no disponible</h1>
-        <p class="lead">Este navegador no ofrece geolocalización.</p><p>Usa «Estoy aquí» para elegir tu punto.</p></div>`;
-    } else if (key.startsWith('gate')){
-      const denied = S.error === 'denied';
-      html = `<div class="view"><p class="step">${POIS.length} puntos · un recorrido</p>
-        <h1>${denied ? 'Ubicación bloqueada' : 'El contenido sigue tus pasos'}</h1>
-        <p class="lead">${denied ? 'El navegador no deja usar la ubicación.' : 'Activa la ubicación precisa y la página cambia según el punto donde estés.'}</p>
-        <p>${denied ? 'Permítela en los ajustes del sitio, o elige tu punto con «Estoy aquí».' : 'Una flecha te guía hasta el punto exacto. Funciona mejor al aire libre; dentro de edificios, elige tu punto a mano.'}</p>
-        <p style="margin-top:28px"><button class="btn" type="button" data-act="start">${denied ? 'Reintentar' : 'Activar ubicación'}</button></p></div>`;
+    setGlow(null);
+    if (key === 'home'){
+      html = homeView();
+    } else if (key === 'unsupported'){
+      html = `<div class="view"><p class="step">${esc(t('unsup_step'))}</p><h1>${esc(t('unsup_h'))}</h1>
+        <p class="lead">${esc(t('unsup_lead'))}</p><p>${esc(t('unsup_body'))}</p></div>`;
     } else if (key.startsWith('err:')){
-      html = `<div class="view"><p class="step">Sin señal</p><h1>No se obtiene posición</h1>
-        <p class="lead">${S.error === 'denied' ? 'Permiso de ubicación denegado.' : 'El GPS no responde.'}</p>
-        <p>Elige tu punto con «Estoy aquí».</p>
-        <p style="margin-top:28px"><button class="btn" type="button" data-act="start">Reintentar</button></p></div>`;
+      const denied = S.error === 'denied';
+      html = `<div class="view"><p class="step">${esc(t('err_step'))}</p><h1>${esc(t('err_h'))}</h1>
+        <p class="lead">${esc(denied ? t('err_lead_denied') : t('err_lead'))}</p>
+        <p>${esc(denied ? t('err_body_denied') : t('err_body'))}</p>
+        <p style="margin-top:28px"><button class="btn" type="button" data-act="start">${esc(t('retry'))}</button></p></div>`;
     } else if (key === 'seek'){
-      html = `<div class="view"><p class="step">Buscando señal</p>
+      html = `<div class="view"><p class="step">${esc(t('seek_step'))}</p>
         <p class="big" id="seekAcc">—</p>
         <div class="meter" aria-hidden="true"><b id="seekBar"></b></div>
-        <h1 style="font-size:32px;margin:20px 0 12px">Afinando la posición</h1>
-        <p class="lead">Se necesita ±${CFG.accMax} m para fijar tu punto.</p>
-        <p>Sal a cielo abierto y espera unos segundos. Si no mejora, usa «Estoy aquí».</p></div>`;
+        <h1 style="font-size:32px;margin:20px 0 12px">${esc(t('seek_h'))}</h1>
+        <p class="lead">${esc(t('seek_lead',{acc:CFG.accMax}))}</p>
+        <p>${esc(t('seek_body'))}</p></div>`;
     } else {
-      html = `<div class="view"><p class="step">Fuera de recorrido</p><h1>Estás lejos de los puntos</h1>
-        <p class="lead">El más cercano es <b id="nearName"></b>.</p>
-        <p>El contenido aparece al acercarte a menos de ${CFG.enter} m. Sigue la flecha.</p>
+      html = `<div class="view"><p class="step">${esc(t('out_step'))}</p><h1>${esc(t('out_h'))}</h1>
+        <p class="lead">${esc(t('out_lead',{name:'§'})).replace('§','<b id="nearName"></b>')}</p>
+        <p>${esc(t('out_body',{enter:CFG.enter}))}</p>
         ${navHTML()}</div>`;
     }
   }
   $('#stage').innerHTML = html;
+  initCarousel();
+  clearTimeout(envTimer);
+  if (shown) envTimer = setTimeout(() => fillEnv(shown), 700);   // espera: no consulta si solo se pasa de largo
+  if (shown && (shown !== V.shown || lang !== V.lang)){
+    V.shown = shown; V.lang = lang;
+    clearTimeout(vTimer); vTimer = setTimeout(() => narrate(shown), 1300);   // tras la onda y el sonido de cambio
+  } else if (key === 'home') V.shown = null;
   update();
 }
 
-function setTone(c){
-  document.documentElement.style.setProperty('--tone', c);
-  document.querySelector('meta[name=theme-color]').content = c;
+function setGlow(p){
+  const root = document.documentElement.style;
+  if (p){
+    root.setProperty('--glow', p.glow);
+    root.setProperty('--glow2', POIS[(POIS.indexOf(p) + 2) % POIS.length].glow);
+  } else {
+    root.setProperty('--glow', HOME_GLOW[0]);
+    root.setProperty('--glow2', HOME_GLOW[1]);
+  }
 }
 
-/* chip, medidor, flecha y panel debug: se actualizan sin repintar la vista */
+/* chip, medidor, flecha y panel de depuración: se actualizan sin repintar la vista */
 function update(){
   const chip = $('#chip'), txt = $('#chipText');
-  if (!S.watching && !S.lastFix){ chip.dataset.q = 'off'; txt.textContent = S.error === 'denied' ? 'Bloqueado' : 'GPS apagado'; }
-  else if (S.error && !S.lastFix){ chip.dataset.q = 'off'; txt.textContent = 'Sin señal'; }
+  if (!S.watching && !S.lastFix){ chip.dataset.q = 'off'; txt.textContent = S.error === 'denied' ? t('chip_blocked') : t('chip_off'); }
+  else if (S.error && !S.lastFix){ chip.dataset.q = 'off'; txt.textContent = t('chip_none'); }
   else if (S.lastFix){
     const a = S.lastFix.acc;
     chip.dataset.q = a <= CFG.accMax ? 'ok' : 'weak';
     txt.textContent = '±' + (a < 10 ? a.toFixed(1) : Math.round(a)) + ' m';
-  } else { chip.dataset.q = 'weak'; txt.textContent = 'Buscando…'; }
+  } else { chip.dataset.q = 'weak'; txt.textContent = t('chip_search'); }
 
   const sa = $('#seekAcc');
   if (sa){
@@ -525,25 +867,313 @@ function update(){
   render(false);
 }
 
+/* ───────────────────────── Entorno cercano (Google Places API New) ─────────────────────────
+   · Se consulta con las coordenadas FIJAS del punto, nunca con la posición del usuario.
+   · Solo se guarda en memoria durante la visita (una consulta por punto e idioma). Las condiciones
+     de Google no permiten conservar nombres, direcciones, etc.; solo place_id y lat/lng (30 días).
+   · Se usa el SDK de JavaScript (Place.searchNearby): la API REST no admite CORS desde el navegador.
+   · Con ?mock se muestran datos de PRUEBA, solo para ver la interfaz.                              */
+const ENV_RADIUS = 300;
+const ENV_GROUPS = {
+  comer:     { key:'f_eat',  types:['restaurant','cafe','bar','bakery','coffee_shop','fast_food_restaurant','pub','ice_cream_shop'] },
+  visitar:   { key:'f_see',  types:['tourist_attraction','museum','art_gallery','park','historical_landmark'] },
+  moverse:   { key:'f_move', types:['subway_station','train_station','bus_station','transit_station','taxi_stand'] },
+  servicios: { key:'f_serv', types:['pharmacy','atm','supermarket'] }
+};
+const ENV_TYPES = Object.values(ENV_GROUPS).flatMap(g => g.types);
+const groupOf = ty => Object.keys(ENV_GROUPS).find(k => ENV_GROUPS[k].types.includes(ty)) || 'otros';
+const MOCK = Q.has('mock');
+const envCache = new Map();
+let mapsReady = null;
+
+function loadMaps(){
+  if (mapsReady) return mapsReady;
+  const key = window.MWC_CONFIG?.mapsKey;
+  if (!key) return Promise.reject(new Error('sin clave'));
+  mapsReady = new Promise((res, rej) => {
+    window.__gmapsInit = res;
+    const s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({
+      key, v:'weekly', libraries:'places', loading:'async', callback:'__gmapsInit', region:'ES' });
+    s.onerror = () => { mapsReady = null; rej(new Error('carga')); };
+    document.head.append(s);
+  }).then(() => google.maps.importLibrary('places'));
+  return mapsReady;
+}
+function loadEnv(poi){
+  const ck = poi.id + ':' + lang;
+  if (envCache.has(ck)) return envCache.get(ck);
+  const job = MOCK
+    ? Promise.resolve(['restaurant','cafe','tourist_attraction','subway_station','pharmacy','museum','bar'].map((ty,i) =>
+        ({ name:'Lugar de prueba ' + (i+1), type:ty, group:groupOf(ty), d:20+i*35, uri:'#', attr:[] })))
+    : loadMaps().then(async ({ Place, SearchNearbyRankPreference }) => {
+        const { places } = await Place.searchNearby({
+          fields: ['displayName','location','googleMapsURI','primaryType','primaryTypeDisplayName','businessStatus'],
+          locationRestriction: { center:{ lat:poi.lat, lng:poi.lon }, radius:ENV_RADIUS },
+          includedPrimaryTypes: ENV_TYPES,
+          maxResultCount: 20,
+          rankPreference: SearchNearbyRankPreference.POPULARITY,
+          language: lang, region: 'es',
+          internalUsageAttributionIds: ['gmp_git_agentskills_v1']
+        });
+        return places
+          .filter(p => p.businessStatus !== 'CLOSED_PERMANENTLY' && p.businessStatus !== 'CLOSED_TEMPORARILY')
+          .map(p => ({
+            name: p.displayName, type: p.primaryTypeDisplayName || '', group: groupOf(p.primaryType),
+            d: dist(poi, { lat:p.location.lat(), lon:p.location.lng() }), uri: p.googleMapsURI,
+            attr: (p.attributions || []).map(a => a.provider).filter(Boolean)
+          }))
+          .sort((a,b) => a.d - b.d);
+      });
+  job.catch(() => envCache.delete(ck));
+  envCache.set(ck, job);
+  return job;
+}
+/* los nombres vienen de terceros: nodos con textContent, nunca innerHTML */
+function h(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function ext(text, href){
+  const a = h('a', null, text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+}
+async function fillEnv(id){
+  const el = $('#env'); if (!el) return;
+  const poi = byId(id);
+  if (!MOCK && !window.MWC_CONFIG?.mapsKey){
+    if (DEBUG){ el.hidden = false; el.replaceChildren(h('p', 'attr', t('env_nokey'))); }
+    return;
+  }
+  el.hidden = false;
+  el.replaceChildren(h('h2', null, t('env_title')), h('p', 'attr', t('env_loading')));
+  try{
+    const list = await loadEnv(poi);
+    if ($('#env') === el) renderEnv(el, list);
+  }catch(e){
+    if ($('#env') !== el) return;
+    const retry = h('button', 'retry', t('retry')); retry.type = 'button';
+    retry.onclick = () => fillEnv(id);
+    el.replaceChildren(h('h2', null, t('env_title')), h('p', 'attr', t('env_fail')), retry);
+  }
+}
+function renderEnv(el, list){
+  const title = h('h2', null, t('env_title'));
+  const attr = h('p', 'attr');
+  attr.append(t('attr') + ' · ', ext(t('terms'), 'https://maps.google.com/help/terms_maps/'), ' · ',
+              ext(t('priv'), 'https://policies.google.com/privacy'));
+  const providers = [...new Set(list.flatMap(x => x.attr))];
+  if (providers.length) attr.append(' · ' + t('sources') + ': ' + providers.join(', '));
+
+  if (!list.length){
+    el.replaceChildren(title, h('p', null, t('env_none', {r:ENV_RADIUS})), attr);
+    return;
+  }
+  const groups = ['todo', ...Object.keys(ENV_GROUPS).filter(k => list.some(x => x.group === k))];
+  let active = 'todo';
+  const chips = h('div', 'chips'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', t('filter_label'));
+  const ul = h('ul', 'places');
+  const draw = () => {
+    ul.replaceChildren(...list.filter(x => active === 'todo' || x.group === active).slice(0, 8).map(x => {
+      const li = document.createElement('li');
+      const a = h('a', 'glass'); a.href = x.uri || '#'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.append(h('b', null, x.name), h('span', null, [x.type, fmt(x.d)].filter(Boolean).join(' · ')));
+      li.append(a); return li;
+    }));
+    chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === active)));
+  };
+  groups.forEach(g => {
+    const b = h('button', 'chip-btn', g === 'todo' ? t('f_all') : t(ENV_GROUPS[g].key));
+    b.type = 'button'; b.dataset.g = g; b.onclick = () => { active = g; draw(); };
+    chips.append(b);
+  });
+  el.replaceChildren(title, chips, ul, attr);
+  draw();
+}
+
+/* ───────────────────────── Voz en off ─────────────────────────
+   · Guiones en narration.json. Los MP3 (audio/<idioma>/<id>.mp3) los genera tools/gen-audio.mjs con
+     ElevenLabs; si falta uno, se lee el mismo texto con la voz del navegador.
+   · El tiempo (Google Weather API) y los sitios para comer (Places) son dinámicos: voz del navegador.
+   · Orden en cada punto: aviso de Hall → tarjetas con clip (desliza el carrusel) → datos del MWC
+     → tiempo → sitios para comer. Tras eso, silencio hasta cambiar de punto.
+   · Los navegadores solo dejan sonar el audio tras un toque: el primero lo arma. */
+const V = { on:true, armed:false, token:0, paused:false, cur:null, shown:null, lang:null, mode:null, heard:new Set(), cancel:null };
+try{ V.on = localStorage.getItem('mwc-voice') !== '0'; }catch(e){}
+let NARR = {}, welcoming = false, pendingPoi = null, vTimer = null;
+const narrReady = fetch('narration.json').then(r => r.json()).then(j => { NARR = j.clips || {}; }).catch(() => {});
+const vo = new Audio();
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAAACABAAZGF0YQAAAAA=';
+const SPEECH_LANG = { es:'es-ES', ca:'ca-ES', en:'en-GB' };
+const shownId = () => poiOf(lastKey);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function armVoice(){
+  if (V.armed) return;
+  V.armed = true;
+  try{ vo.src = SILENT; vo.play().catch(() => {}); }catch(e){}
+  try{ speechSynthesis.speak(new SpeechSynthesisUtterance('')); }catch(e){}
+  if (V.on && shownId()) narrate(shownId());
+}
+['pointerdown','touchend','keydown'].forEach(ev => addEventListener(ev, armVoice, {passive:true}));
+
+function speak(text, done){
+  if (!('speechSynthesis' in window)){ setTimeout(done, Math.min(12000, text.length * 65)); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = SPEECH_LANG[lang];
+  const voice = speechSynthesis.getVoices().find(v => v.lang.replace('_','-').toLowerCase().startsWith(lang));
+  if (voice) u.voice = voice;
+  u.onend = u.onerror = done;
+  V.mode = 'speech';
+  speechSynthesis.speak(u);
+}
+function speakOrPlay(text, src, my){
+  return new Promise(resolve => {
+    let done = false, fell = false;
+    const finish = () => { if (done) return; done = true; vo.onended = vo.onerror = null; V.cancel = null; resolve(); };
+    V.cancel = () => { try{ vo.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} finish(); };
+    const fallback = () => { if (fell || done) return; fell = true; if (my !== V.token) return finish(); speak(text, finish); };
+    if (src){
+      V.mode = 'audio';
+      vo.onended = finish; vo.onerror = fallback; vo.src = src;
+      vo.play().catch(fallback);
+    } else speak(text, finish);
+  });
+}
+
+function showCaption(text){
+  $('#cap').textContent = text;
+  $('#voice').hidden = false; $('#voice').dataset.s = 'play';
+  document.body.classList.add('has-voice');
+  V.paused = false; $('#vpause').setAttribute('aria-pressed', 'false');
+}
+function hideCaption(){
+  $('#voice').hidden = true; $('#voice').dataset.s = 'idle';
+  document.body.classList.remove('has-voice');
+}
+function focusCard(i){
+  const car = $('#car'), c = car?.children[i];
+  if (c) car.scrollTo({ left: c.offsetLeft - 20, behavior: REDUCED.matches ? 'auto' : 'smooth' });
+}
+
+async function weatherText(poi){
+  const key = window.MWC_CONFIG?.mapsKey; if (!key) return null;
+  try{
+    for (const lc of [lang, 'es']){
+      const r = await fetch('https://weather.googleapis.com/v1/currentConditions:lookup?' + new URLSearchParams({
+        key, 'location.latitude':poi.lat, 'location.longitude':poi.lon, languageCode:lc }));
+      if (!r.ok) continue;
+      const d = await r.json();
+      const desc = d.weatherCondition?.description?.text, deg = d.temperature?.degrees;
+      if (desc != null && deg != null) return t('voice_weather', { desc: desc.toLowerCase(), t: Math.round(deg) });
+    }
+  }catch(e){}
+  return null;
+}
+async function foodText(poi){
+  try{
+    const list = (await loadEnv(poi)).filter(x => x.group === 'comer').slice(0, 3).map(x => x.name);
+    if (!list.length) return null;
+    return t('voice_food', { list: new Intl.ListFormat(lang, { style:'long', type:'conjunction' }).format(list) });
+  }catch(e){ return null; }
+}
+
+async function runStep(st, my){
+  let text = null, src = null;
+  if (st.clip){
+    const c = NARR[st.clip]; if (!c) return;
+    text = c[lang] || c.es; src = `audio/${lang}/${st.clip}.mp3`;
+    if (st.heard) V.heard.add(st.clip);
+  } else if (st.weather) text = await weatherText(byId(V.cur));
+  else if (st.food) text = await foodText(byId(V.cur));
+  if (!text || my !== V.token) return;
+  if (st.card != null) focusCard(st.card);
+  showCaption(text);
+  await speakOrPlay(text, src, my);
+}
+
+async function narrate(id){
+  if (!V.on || !V.armed) return;
+  if (welcoming){ pendingPoi = id; return; }
+  const my = ++V.token;
+  try{ V.cancel?.(); }catch(e){}
+  V.cur = id;
+  await narrReady;
+  if (my !== V.token) return;
+  const steps = [{ clip:'arrive-' + id }];
+  (byId(id)?.cards || []).forEach((c, i) => { if (NARR[`card-${id}-${i+1}`]) steps.push({ clip:`card-${id}-${i+1}`, card:i }); });
+  ['ctx-1','ctx-2','ctx-3','ctx-4'].filter(c => !V.heard.has(c)).slice(0, 2).forEach(c => steps.push({ clip:c, heard:true }));
+  steps.push({ weather:true }, { food:true });
+  for (const st of steps){
+    if (my !== V.token) return;
+    await runStep(st, my);
+    if (my !== V.token) return;
+    await wait(500);
+  }
+  if (my === V.token) hideCaption();
+}
+async function playWelcome(){
+  if (!V.on || !V.armed || V.heard.has('welcome')) return;
+  V.heard.add('welcome'); welcoming = true;
+  const my = ++V.token;
+  await narrReady;
+  await runStep({ clip:'welcome' }, my);
+  if (my !== V.token) return;
+  welcoming = false; hideCaption();
+  const next = pendingPoi || shownId(); pendingPoi = null;
+  if (next) narrate(next);
+}
+function stopVoice(){
+  V.token++; welcoming = false; pendingPoi = null;
+  clearTimeout(vTimer);
+  try{ V.cancel?.(); }catch(e){}
+  try{ speechSynthesis.cancel(); }catch(e){}
+  hideCaption();
+}
+function setVoiceOn(on){
+  V.on = on; $('#vo').setAttribute('aria-pressed', String(!on));
+  try{ localStorage.setItem('mwc-voice', on ? '1' : '0'); }catch(e){}
+  if (!on) stopVoice();
+  else { armVoice(); if (shownId()) narrate(shownId()); }
+}
+$('#vo').addEventListener('click', () => setVoiceOn(!V.on));
+$('#vskip').addEventListener('click', () => V.cancel?.());
+$('#vpause').addEventListener('click', () => {
+  V.paused = !V.paused;
+  $('#vpause').setAttribute('aria-pressed', String(V.paused));
+  $('#voice').dataset.s = V.paused ? 'idle' : 'play';
+  try{
+    if (V.mode === 'audio') V.paused ? vo.pause() : vo.play();
+    else V.paused ? speechSynthesis.pause() : speechSynthesis.resume();
+  }catch(e){}
+});
+$('#vo').setAttribute('aria-pressed', String(!V.on));
+
 /* ───────────────────────── Estoy aquí / QR ───────────────────────── */
 const sheet = $('#sheet');
 function openSheet(){
   $('#opts').innerHTML = POIS.map(p => {
     const d = S.dists?.find(x => x.id === p.id)?.d;
-    return `<button class="opt" type="button" data-pick="${p.id}"><span>${p.name}</span>${d!=null?`<small>${fmt(d)}</small>`:''}</button>`;
+    return `<button class="opt" type="button" data-pick="${p.id}"><span>${esc(L(p.name))}</span>${d!=null?`<small>${fmt(d)}</small>`:''}</button>`;
   }).join('');
   $('#extra').innerHTML = ('BarcodeDetector' in window && navigator.mediaDevices)
-    ? `<button class="opt" type="button" data-act="scan"><span>Escanear código QR</span></button>`
-    : `<p class="sub" style="margin:0">También puedes escanear el QR del punto con la cámara del móvil.</p>`;
+    ? `<button class="opt" type="button" data-act="scan"><span>${esc(t('scan'))}</span></button>`
+    : `<p class="sub" style="margin:0">${esc(t('scan_hint'))}</p>`;
   sheet.showModal();
 }
 function pick(id){
-  S.manual = id;
+  S.manual = id; S.home = false;
   sheet.close(); render(true);
 }
 function auto(){
-  S.manual = null;
+  S.manual = null; S.home = false;
   if (!S.watching) start(); else render(true);
+}
+function begin(){
+  S.home = false;
+  if (!S.watching) start(); else render(true);
+  playWelcome();
 }
 
 let stream = null, scanning = false;
@@ -566,33 +1196,36 @@ async function scan(){
 }
 function stopScan(){
   scanning = false;
-  stream?.getTracks().forEach(t => t.stop());
+  stream?.getTracks().forEach(tr => tr.stop());
   $('#scan').classList.remove('on');
 }
-/* Un QR puede contener la URL con #entrada, ?p=entrada, o solo el id. */
-function idFromText(t){
+/* Un QR puede contener la URL con #terraza, ?p=terraza, o solo el id. */
+function idFromText(txt){
   try{
-    const u = new URL(t, location.href);
+    const u = new URL(txt, location.href);
     return [u.searchParams.get('p'), u.hash.slice(1)].find(x => byId(x)) || null;
-  }catch(e){ return byId(t) ? t : null; }
+  }catch(e){ return byId(txt) ? txt : null; }
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act],[data-pick]'); if (!t) return;
-  if (t.dataset.pick) pick(t.dataset.pick);
-  else if (t.dataset.act === 'start') start();
-  else if (t.dataset.act === 'auto') auto();
-  else if (t.dataset.act === 'scan') scan();
+  const el = e.target.closest('[data-act],[data-pick]'); if (!el) return;
+  if (el.dataset.pick) pick(el.dataset.pick);
+  else if (el.dataset.act === 'start') start();
+  else if (el.dataset.act === 'auto') auto();
+  else if (el.dataset.act === 'begin') begin();
+  else if (el.dataset.act === 'manual') openSheet();
+  else if (el.dataset.act === 'home'){ S.home = true; render(true); }
+  else if (el.dataset.act === 'scan') scan();
 });
 $('#hereBtn').addEventListener('click', openSheet);
 $('#closeSheet').addEventListener('click', () => sheet.close());
 $('#scanClose').addEventListener('click', stopScan);
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 
-/* Llegada desde un QR: index.html#entrada  o  index.html?p=entrada */
+/* Llegada desde un QR: index.html#terraza  o  index.html?p=terraza */
 function fromUrl(){
   const id = [Q.get('p'), location.hash.slice(1)].find(x => byId(x));
-  if (id){ S.manual = id; render(true); }
+  if (id){ S.manual = id; S.home = false; render(true); }
 }
 addEventListener('hashchange', fromUrl);
 
@@ -603,27 +1236,28 @@ function renderDebug(){
   $('#dbgText').textContent =
     `fix: ${f ? f.lat.toFixed(6)+', '+f.lon.toFixed(6) : '—'}  ±${f ? f.acc.toFixed(1) : '—'} m\n` +
     `buenas en ventana: ${S.samples.length}  (límite ±${CFG.accMax} m)\n` +
-    `actual: ${S.current || '—'}  rumbo: ${heading != null ? Math.round(heading)+'° (brújula)' : gpsHdg != null ? Math.round(gpsHdg)+'° (GPS)' : 'norte arriba'}\n` +
+    `actual: ${S.current || '—'}  idioma: ${lang}\n` +
     (S.dists ? S.dists.slice(0,4).map(x => `${x.id}: ${fmt(x.d)}`).join('\n') : 'sin distancias');
 }
 if (DEBUG){
   $('#dbgSlot').innerHTML = `<div id="dbg"><span id="dbgText"></span><div class="row" id="dbgBtns"></div></div>`;
   const sim = (label, lat, lon, acc) => {
     const b = document.createElement('button'); b.textContent = label;
-    b.onclick = () => { unlockAudio(); S.watching = true; S.manual = null; feed({lat, lon, acc, t:Date.now()}); };
+    b.onclick = () => { unlockAudio(); S.home = false; S.watching = true; S.manual = null; feed({lat, lon, acc, t:Date.now()}); };
     $('#dbgBtns').append(b);
   };
-  const [E,T] = POIS;
+  const [A,B] = POIS;
   const mid = (a,b,k) => [a.lat+(b.lat-a.lat)*k, a.lon+(b.lon-a.lon)*k];
-  POIS.forEach(p => sim(p.name.split(' ')[0] + ' ±3', p.lat, p.lon, 3));
-  sim('E→T 40% ±3', ...mid(E,T,.4), 3);
-  sim('E→T 60% ±3', ...mid(E,T,.6), 3);
-  sim('Terraza ±15', T.lat, T.lon, 15);
-  sim('Terraza ±20', T.lat, T.lon, 20);
-  sim('Lejos ±3', E.lat - 0.005, E.lon, 3);
+  POIS.forEach(p => sim(L(p.name).split(' ')[0] + ' ±3', p.lat, p.lon, 3));
+  sim('T→C 40% ±3', ...mid(A,B,.4), 3);
+  sim('T→C 60% ±3', ...mid(A,B,.6), 3);
+  sim('Terraza ±15', A.lat, A.lon, 15);
+  sim('Terraza ±20', A.lat, A.lon, 20);
+  sim('Lejos ±3', A.lat - 0.005, A.lon, 3);
   setInterval(update, 1000);
 }
 
+applyStatic();
 fromUrl();
 render(true);
 </script>
