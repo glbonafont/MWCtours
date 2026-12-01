@@ -236,6 +236,18 @@
   .opt:active{transform:scale(.99)}
   .opt small{color:var(--muted);font-variant-numeric:tabular-nums}
 
+  /* rejilla de logos de «Estoy aquí» */
+  .logo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:14px}
+  .lg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:96px;padding:10px 8px;border:1px solid rgba(255,255,255,.22);
+    border-radius:var(--r);background:rgba(255,255,255,.94);color:#0B0D12;text-align:center;font-size:12px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;
+    transition:transform .15s,background-color .2s}
+  .lg:hover{transform:translateY(-2px);background:#fff}
+  .lg:active{transform:scale(.97)}
+  .lg img{display:block;max-width:78%;max-height:36px;width:auto;height:auto;object-fit:contain}
+  .lg.txt{font-size:15px;letter-spacing:-.01em}
+  .lg small{font-size:11px;font-weight:500;color:#5B6070;font-variant-numeric:tabular-nums}
+  .note{font-size:12px;margin:0 0 14px}
+
   /* entorno cercano */
   .env{margin-top:32px}
   .env h2{font-size:22px;letter-spacing:-.02em;margin-bottom:12px}
@@ -354,8 +366,9 @@
 <dialog id="sheet" aria-labelledby="sheetTitle">
   <h2 id="sheetTitle" data-i18n="sheet_title"></h2>
   <p class="sub" data-i18n="sheet_sub"></p>
-  <div class="opts" id="opts"></div>
+  <div class="logo-grid" id="opts"></div>
   <div class="opts" id="extra"></div>
+  <p class="note" data-i18n="logos_note"></p>
   <button class="btn ghost full" type="button" id="closeSheet" data-i18n="close"></button>
 </dialog>
 
@@ -403,6 +416,7 @@ const I18N = {
   car_title:'Novedades y noticias', car_aria:'Novedades y noticias de {poi}', tags:['Novedad','Noticia','Tendencia'],
   card_title:'Contenido {n} de {poi}', card_text:'Aquí irán las novedades y noticias vinculadas a este punto.', card_more:'Leer más',
   route_aria:'Recorrido: punto {n} de {total}',
+  logos_note:'Nombres y logotipos: marcas de sus propietarios.',
   skip:'Saltar al contenido', car_prev:'Tarjeta anterior', car_next:'Tarjeta siguiente',
   vo_label:'Voz en off', vo_pause:'Pausar o reanudar la voz', vo_skip:'Saltar al siguiente mensaje',
   hall:'Hall\u00A0{n}', no_hall:'Fuera de la feria',
@@ -443,6 +457,7 @@ const I18N = {
   car_title:'Novetats i notícies', car_aria:'Novetats i notícies de {poi}', tags:['Novetat','Notícia','Tendència'],
   card_title:'Contingut {n} de {poi}', card_text:'Aquí aniran les novetats i notícies vinculades a aquest punt.', card_more:'Llegir més',
   route_aria:'Recorregut: punt {n} de {total}',
+  logos_note:'Noms i logotips: marques dels seus propietaris.',
   skip:'Salta al contingut', car_prev:'Targeta anterior', car_next:'Targeta següent',
   vo_label:'Veu en off', vo_pause:'Pausa o represa la veu', vo_skip:'Salta al missatge següent',
   hall:'Hall\u00A0{n}', no_hall:'Fora de la fira',
@@ -483,6 +498,7 @@ const I18N = {
   car_title:'News & Updates', car_aria:'News and updates for {poi}', tags:['New','News','Trend'],
   card_title:'Content {n} for {poi}', card_text:'The news and updates linked to this stop will go here.', card_more:'Read More',
   route_aria:'Tour: stop {n} of {total}',
+  logos_note:'Product names and logos are trademarks of their owners.',
   skip:'Skip to Content', car_prev:'Previous Card', car_next:'Next Card',
   vo_label:'Voice-over', vo_pause:'Pause or resume the voice', vo_skip:'Skip to the next message',
   hall:'Hall\u00A0{n}', no_hall:'Outside the fair',
@@ -517,14 +533,39 @@ const POIS = [
     name:'Carrer' },
   { id:'huawei', hall:1, lat:41.35329500016464, lon:2.129425599682017, glow:'#FB7185',
     name:'Huawei' },
+  { id:'ericsson', hall:2, lat:41.352920574731385, lon:2.130891058364722, glow:'#2DD4BF',
+    name:'Ericsson' },
+  { id:'fujitsu', hall:2, lat:41.35454703035319, lon:2.130340104557778, glow:'#F472B6',
+    name:'Fujitsu' },
+  { id:'google-cloud', hall:2, lat:41.35408573725561, lon:2.130138793519391, glow:'#60A5FA',
+    name:'Google Cloud' },
+  { id:'ibm', hall:2, lat:41.35400222491511, lon:2.1296620025450674, glow:'#FCD34D',
+    name:'IBM' },
   { id:'honor', hall:3, lat:41.35453526062185, lon:2.131115640803911, glow:'#FBBF24',
     name:'Honor' },
+  { id:'samsung', hall:3, lat:41.35421554650507, lon:2.1312511044351137, glow:'#93C5FD',
+    name:'Samsung' },
+  { id:'microsoft', hall:3, lat:41.3547118907143, lon:2.13183034549627, glow:'#86EFAC',
+    name:'Microsoft' },
+  { id:'telefonica', hall:3, lat:41.35426651687366, lon:2.1320486008458257, glow:'#67E8F9',
+    name:'Telefónica' },
+  { id:'zte', hall:3, lat:41.355194547952145, lon:2.1314775552502603, glow:'#FCA5A5',
+    name:'ZTE' },
+  { id:'xiaomi', hall:3, lat:41.35391502374382, lon:2.1323484032561915, glow:'#FDBA74',
+    name:'Xiaomi' },
+  { id:'lenovo', hall:3, lat:41.35356781462049, lon:2.1325254256970325, glow:'#BEF264',
+    name:'Lenovo' },
   { id:'accenture', hall:4, lat:41.35511140947309, lon:2.133121227470822, glow:'#A3E635',
     name:'Accenture' },
   { id:'mobile-world-capital', hall:6, lat:41.35557889192879, lon:2.134404626637015, glow:'#FB923C',
     name:'Mobile World Capital' }
 ];
 const HOME_GLOW = ['#38BDF8', '#34D399'];
+/* Logos locales (assets/logos, CC0 vía gilbarbara/logos y Simple Icons). Sin logo: tarjeta con el nombre. */
+const LOGOS = {
+  huawei:'huawei', ericsson:'ericsson', fujitsu:'fujitsu', 'google-cloud':'google-cloud', ibm:'ibm', honor:'honor',
+  samsung:'samsung', microsoft:'microsoft-icon', telefonica:'telefonica', xiaomi:'xiaomi', lenovo:'lenovo', accenture:'accenture'
+};
 
 /* ───────────────────────── Parámetros ─────────────────────────
    Ajustables por URL: ?acc=15&enter=15&exit=25&debug              */
@@ -1215,8 +1256,11 @@ $('#vo').setAttribute('aria-pressed', String(!V.on));
 const sheet = $('#sheet');
 function openSheet(){
   $('#opts').innerHTML = POIS.map(p => {
-    const d = S.dists?.find(x => x.id === p.id)?.d;
-    return `<button class="opt" type="button" data-pick="${p.id}"><span>${nm(p)}</span>${d!=null?`<small>${fmt(d)}</small>`:''}</button>`;
+    const d = S.dists?.find(x => x.id === p.id)?.d, logo = LOGOS[p.id];
+    const label = (p.hall === null ? t('no_hall') : t('hall', {n:p.hall})) + ': ' + L(p.name);
+    return `<button class="lg${logo ? '' : ' txt'}" type="button" data-pick="${p.id}" aria-label="${esc(label)}">`
+      + (logo ? `<img src="assets/logos/${logo}.svg" alt="" width="64" height="36" loading="lazy" decoding="async">` : '')
+      + `<span aria-hidden="true">${nm(p)}</span>${d != null ? `<small aria-hidden="true">${fmt(d)}</small>` : ''}</button>`;
   }).join('');
   $('#extra').innerHTML = ('BarcodeDetector' in window && navigator.mediaDevices)
     ? `<button class="opt" type="button" data-act="scan"><span>${esc(t('scan'))}</span></button>`
